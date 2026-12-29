@@ -42,7 +42,7 @@ const ARMS = { table: [ELBOW, HAND], lap: [[0.06, 0.722, 0.225], [0.3, 0.655, 0.
 function person(g, { cuff = true, arm: pose = "table" } = {}) {
   const [elbow, palm] = ARMS[pose], mid = SHOULDER.map((v, i) => (v + elbow[i]) / 2);
   const torso = blend(0.1, egg([0, 0.68, 0], [0.13, 0.17, 0.17]), egg([0.005, 0.88, 0], [0.12, 0.2, 0.165]), limb([0, 1.03, -0.13], [0, 1.03, 0.13], 0.066));
-  const near = limb([0, 1.03, 0.15], SHOULDER.map((v, i) => v + (elbow[i] - v) * 0.27), 0.066, 0.063), far1 = limb([-0.01, 1.03, -0.13], [0.012, 0.9, -0.2], 0.06, 0.056);
+  const near = limb([0, 1.03, 0.15], SHOULDER.map((v, i) => v + (elbow[i] - v) * 0.27), 0.066, pose === "table" ? 0.063 : 0.074), far1 = limb([-0.01, 1.03, -0.13], [0.012, 0.9, -0.2], 0.06, 0.056);
   g.add(mesh(blend(0.07, torso, near, far1), [-0.2, 0.46, -0.32], [0.22, 1.16, 0.32], M.shirt));
   const leg = (s) => blend(0.05, limb([0.0, 0.55, s * 0.085], [0.42, 0.55, s * 0.095], 0.085, 0.07), limb([0.42, 0.55, s * 0.095], [0.42, 0.14, s * 0.095], 0.069, 0.055));
   g.add(mesh(blend(0.04, egg([0, 0.56, 0], [0.135, 0.1, 0.17]), leg(1), leg(-1)), [-0.18, 0.05, -0.22], [0.54, 0.7, 0.22], M.pants));
@@ -50,7 +50,7 @@ function person(g, { cuff = true, arm: pose = "table" } = {}) {
     ...[-0.024, -0.008, 0.008, 0.024].map((d) => limb([H[0] + 0.03, H[1], H[2] + d], [H[0] + 0.08 - Math.abs(d) * 0.5, H[1] - 0.008, H[2] + d * 1.1], 0.0105)));
   const down = ([x, y, z]) => blend(0.02, egg([x, y, z], [0.036, 0.05, 0.026]), limb([x + 0.03, y + 0.01, z], [x + 0.052, y - 0.03, z], 0.012),
     ...[-0.024, -0.008, 0.008, 0.024].map((d) => limb([x + d, y - 0.03, z], [x + d * 1.1, y - 0.08 + Math.abs(d) * 0.5, z], 0.0105)));
-  const arm = blend(0.035, limb([0.02, 1.0, 0.19], elbow, 0.046, 0.043), limb(elbow, palm, 0.042, 0.029), pose === "side" ? down(palm) : hand(1, palm));
+  const arm = blend(0.035, limb([pose === "table" ? 0.02 : 0, 1.0, pose === "table" ? 0.19 : 0.18], elbow, 0.046, 0.043), limb(elbow, palm, 0.042, 0.029), pose === "side" ? down(palm) : hand(1, palm));
   g.add(mesh(arm, [-0.1, Math.min(0.7, palm[1] - 0.12), 0.05], [0.6, 1.1, 0.32], M.skin, 0.006));
   const F = [0.36, 0.655, -0.12], far = blend(0.035, limb([0.02, 1.0, -0.19], [0.06, 0.76, -0.23], 0.046, 0.042), limb([0.06, 0.76, -0.23], F, 0.041, 0.029), hand(-1, F));
   g.add(mesh(far, [-0.06, 0.6, -0.32], [0.5, 1.1, -0.02], M.skin, 0.007));
