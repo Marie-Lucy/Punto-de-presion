@@ -22,3 +22,13 @@ Video is processed on the device; it is not saved or sent. MediaPipe tries to se
 
 ## Third-party components
 MediaPipe Tasks Vision 1.5.0 and the Pose Landmarker lite model, by Google (Apache 2.0, see `vendor/LICENSE`). All files are served from this project.
+
+## Guided visit (in progress)
+`visit.html` guides one full visit: equipment check, five-minute rest, two readings at least one minute apart, and a sheet for the clinic. Open `visit.html?demo=1` to try it without a monitor; timers last five seconds and the sheet is marked as sample data.
+
+- Position is confirmed by the helper for now. The camera check will be connected after it is tested with real people.
+- It never labels a reading as high or low. A bad position only marks the reading "Repeat"; the number is never changed.
+- Readings stay in memory and are cleared when the visit ends. The device stores only whether the monitor is marked "Do not use", with the date and reason.
+- The safety warning is based on American Heart Association guidance and still needs review by a health professional.
+
+Sources: [AHA, when to call 911](https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings/when-to-call-911-for-high-blood-pressure) and [CDC, measuring your blood pressure](https://www.cdc.gov/high-blood-pressure/measure/index.html).
