@@ -39,7 +39,10 @@ function screen(step, title, ...content) {
   scrollTo(0, 0);
   h1.focus({ preventScroll: true });
 }
-const cancel = () => button("End visit and clear", start, "plain");
+const cancel = () => button("End visit", start, "sec");
+// Floating bar for the actions of a screen; the page scrolls behind it.
+const dock = (...buttons) => el("div", { className: "dock glass clear" }, buttons);
+const card = (...content) => el("div", { className: "glass card" }, content);
 
 function questions(items, answers, hint, onChange) {
   return items.map((item) => {
@@ -48,7 +51,7 @@ function questions(items, answers, hint, onChange) {
       type: "radio", name: item.id,
       onchange() { answers[item.id] = value; fix.hidden = value || !item.fix; onChange(); },
     }), text);
-    return el("fieldset", {}, el("legend", { textContent: item.ask }), hint(item) ? para(hint(item)) : null,
+    return el("fieldset", { className: "glass" }, el("legend", { textContent: item.ask }), hint(item) ? para(hint(item)) : null,
       el("div", { className: "pair" }, option("Yes", true), option("No", false)), fix);
   });
 }
@@ -67,7 +70,7 @@ function countdown(total, box, done) {
 
 function start() {
   visit = { equipment: {}, readings: [] };
-  const warning = el("div", { className: "warn" },
+  const warning = el("div", { className: "warn glass" },
     el("h2", { textContent: "Do not wait for a reading" }),
     para("Call 911 or your local emergency number now if there is chest pain, shortness of breath, back pain, numbness, weakness, a change in vision or trouble speaking."));
   const hero = el("figure", { className: "hero" },
@@ -75,12 +78,12 @@ function start() {
     el("img", { className: "float", src: "img/hero-phone.webp", width: 1128, height: 784, alt: "A phone to their side shows the arm position." }),
     el("figcaption", { textContent: "Heart level" }));
   screen("", "Measure blood pressure the right way",
-    para("This guide helps two people, the person being measured and a helper, use the shared arm monitor. It takes about 10 minutes."),
+    para("For two people: the person being measured and a helper. It takes about 10 minutes."),
     hero, warning,
-    para("For adults 18 or older who are not pregnant. Children and pregnant people should see a health worker."),
-    button("Start a visit", () => (blocked.get() ? stopped() : equipment())),
-    button("Print blank paper sheets", blankSheets, "sec"),
-    para("No name or account needed. Readings are cleared when the visit ends. This guide does not diagnose or replace a health worker.", "note"));
+    card(para("For adults 18 or older who are not pregnant. Children and pregnant people should see a health worker."),
+      para("No name or account needed. Readings are cleared when the visit ends. This guide does not diagnose or replace a health worker.", "note"),
+      button("Print blank paper sheets", blankSheets, "sec")),
+    dock(button("Start a visit", () => (blocked.get() ? stopped() : equipment()))));
 }
 
 function equipment() {
@@ -97,13 +100,13 @@ function equipment() {
   next.disabled = true;
   screen("Step 1 of 5", "Check the monitor",
     questions(EQUIPMENT, visit.equipment, (i) => i.help, () => { next.disabled = !allAnswered(EQUIPMENT, visit.equipment); }),
-    next, cancel());
+    dock(cancel(), next));
 }
 
 function wrongCuff() {
   screen("", "Stop here", el("div", { className: "stop", textContent: "This cuff does not fit" }),
-    para("A cuff of the wrong size gives a wrong reading. Use a cuff made for this monitor that fits the arm, or ask a health worker where else to measure."),
-    button("I have a cuff that fits: check again", equipment), button("Back to start", start, "plain"));
+    card(para("A cuff of the wrong size gives a wrong reading. Use a cuff made for this monitor that fits the arm, or ask a health worker where else to measure.")),
+    dock(button("Back to start", start, "sec"), button("Check another cuff", equipment)));
 }
 
 function stopped() {
@@ -113,23 +116,21 @@ function stopped() {
     damage: "There is visible damage.", checked: "The accuracy check is out of date or unknown.",
   };
   screen("", "Stop here", el("div", { className: "stop", textContent: "DO NOT USE this monitor" }),
-    el("ul", {}, b.problems.map((p) => el("li", { textContent: text[p] }))),
-    para(`Marked on ${new Date(b.on).toLocaleDateString("en-US", { dateStyle: "medium" })}. Put a “Do not use” note on it and tell the person in charge. Ask a health worker where else to measure.`),
-    button("The problem is fixed: check again", equipment), button("Back to start", start, "plain"));
+    card(el("ul", {}, b.problems.map((p) => el("li", { textContent: text[p] }))),
+    para(`Marked on ${new Date(b.on).toLocaleDateString("en-US", { dateStyle: "medium" })}. Put a “Do not use” note on it and tell the person in charge. Ask a health worker where else to measure.`)),
+    dock(button("Back to start", start, "sec"), button("Check again", equipment)));
 }
 
 function rest() {
   const box = el("div", { className: "time", role: "timer" });
-  const begin = button("Start five quiet minutes", () => {
-    begin.remove(); list.remove(); intro.textContent = "Sit back and do not talk. The screen moves on by itself.";
-    app.insertBefore(box, end); app.insertBefore(idea, end);
+  const panel = card(para("The person rests quietly for five minutes. Before that, make sure:"), el("ul", {}, PREPARE.map((t) => el("li", { textContent: t }))));
+  const begin = button("Start resting", () => {
+    begin.remove();
+    panel.replaceChildren(para("Sit back and do not talk. The screen moves on by itself."), box,
+      para("Why arm height matters: when the cuff sits below the heart, the monitor reads higher. When it sits above, it reads lower."));
     countdown(seconds(REST_SECONDS), box, () => position(1));
   });
-  const intro = para("Before resting, make sure:");
-  const list = el("ul", {}, PREPARE.map((t) => el("li", { textContent: t })));
-  const idea = para("Why arm height matters: when the cuff sits below the heart, the monitor reads higher. When it sits above, it reads lower.");
-  const end = cancel();
-  screen("Step 2 of 5", "Rest", intro, list, begin, end);
+  screen("Step 2 of 5", "Rest", panel, dock(cancel(), begin));
 }
 
 function position(n) {
@@ -141,7 +142,7 @@ function position(n) {
     questions(POSITION, answers, () => "", () => {
       next.disabled = !allAnswered(POSITION, answers);
       note.textContent = failed(POSITION, answers).length ? "If it cannot be fixed, this reading will be marked “Repeat”." : "";
-    }), note, next, cancel());
+    }), note, dock(cancel(), next));
 }
 
 function reading(n, answers) {
@@ -152,7 +153,7 @@ function reading(n, answers) {
   const [topLabel, top] = field("Top number (SYS)"), [bottomLabel, bottom] = field("Bottom number (DIA)");
   const error = el("p", { className: "error", role: "alert" });
   const form = el("form", {
-    className: "numbers", noValidate: true,
+    id: "reading", className: "numbers glass card", noValidate: true,
     onsubmit(e) {
       e.preventDefault();
       const problem = checkNumbers(top.value, bottom.value);
@@ -160,14 +161,16 @@ function reading(n, answers) {
       visit.readings.push(makeReading(top.value.trim(), bottom.value.trim(), answers, Date.now()));
       n === 1 ? gap() : sheet();
     },
-  }, topLabel, bottomLabel, error, el("button", { type: "submit", textContent: "Save this reading" }));
+  }, topLabel, bottomLabel, error);
+  const save = el("button", { type: "submit", textContent: "Save reading" });
+  save.setAttribute("form", "reading");
   screen(`Step ${n + 2} of 5`, `Reading ${n}: measure`,
-    para("Press start on the monitor. Stay still and do not talk. When it finishes, type the numbers it shows."), form, cancel());
+    para("Press start on the monitor. Stay still and do not talk. When it finishes, type the numbers it shows."), form, dock(cancel(), save));
 }
 
 function gap() {
   const box = el("div", { className: "time", role: "timer" });
-  screen("Step 4 of 5", "Wait one minute", para("Keep sitting quietly. The second reading comes next."), box, cancel());
+  screen("Step 4 of 5", "Wait one minute", card(para("Keep sitting quietly. The second reading comes next."), box), dock(cancel()));
   countdown(seconds(GAP_SECONDS), box, () => position(2));
 }
 
@@ -188,7 +191,7 @@ function sheet() {
     again ? para("“Repeat” means the position was not correct. The number is exactly what the monitor showed; measure again before relying on it.") : null,
     para("Take this sheet to your next clinic visit. It is not a diagnosis. Do not change your medicine because of it."));
   screen("Step 5 of 5", "Take your sheet", para("Print it, or copy it onto a paper sheet, before you finish. This phone will not keep it."),
-    paper, button("Print", () => print()), button("Finish and clear", start, "sec"));
+    paper, dock(button("Print", () => print(), "sec"), button("Finish and clear", start)));
 }
 
 function blankSheets() {
@@ -199,7 +202,7 @@ function blankSheets() {
     para("Equipment check:  ☐ passed     Rested 5 minutes:  ☐ yes"),
     para("Take this sheet to your next clinic visit. It is not a diagnosis. Do not change your medicine because of it."));
   screen("", "Blank paper sheets", para("Print these where there is a printer and leave them at the shared point. Fill them in by hand."),
-    button("Print", () => print()), button("Back to start", start, "plain"), one(), one());
+    one(), one(), dock(button("Back to start", start, "sec"), button("Print", () => print())));
 }
 
 start();

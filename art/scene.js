@@ -156,3 +156,38 @@ export function icon(kind) {
   }
   return shot(r, scene, cam);
 }
+
+// Rural hills behind the app. The glass panels bend this picture, so it needs clear shapes and color.
+export function landscape(w, h) {
+  const { r, scene } = setup(w, h), tall = h > w;
+  scene.environmentIntensity = 0.3;
+  scene.traverse((o) => { if (o.isDirectionalLight) o.intensity *= 0.55; });
+  const sky = Object.assign(document.createElement("canvas"), { width: 8, height: 512 }), x = sky.getContext("2d"), g = x.createLinearGradient(0, 0, 0, 512);
+  for (const [t, c] of [[0, "#07331d"], [0.2, "#0c4a2b"], [0.36, "#1f7a4c"], [0.46, "#86b765"], [0.52, "#f0c65a"]]) g.addColorStop(t, c);
+  x.fillStyle = g; x.fillRect(0, 0, 8, 512);
+  scene.background = new THREE.CanvasTexture(sky); scene.background.colorSpace = THREE.SRGBColorSpace;
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(1.5, 48, 32), new THREE.MeshBasicMaterial({ color: "#ffd24a", toneMapped: false })); sun.position.set(tall ? 2.6 : 7, 3.5, -26); scene.add(sun);
+  for (const [s, o] of [[2.1, 0.16], [3.0, 0.1], [4.2, 0.06]]) { const a = new THREE.Mesh(new THREE.CircleGeometry(s, 64), glow(o, "#ffdf7a")); a.position.copy(sun.position); a.position.z -= 2; scene.add(a); }
+  const key = new THREE.DirectionalLight("#ffe2a0", 1.9); key.position.set(9, 7, -7); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.002; key.shadow.normalBias = 0.05; key.shadow.radius = 8;
+  Object.assign(key.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, far: 60 }); scene.add(key);
+  const layers = [[-22, 2.6, "#4f9c62", 1.7, 0.4], [-16, 1.75, "#2f8a56", 1.5, 1.9], [-11, 0.95, "#1f7747", 1.15, 3.4], [-6.5, 0.25, "#17663c", 0.8, 5.2], [-2, -0.45, "#11532f", 0.35, 7.7]];
+  const top = ([z, y, , a, s], px) => y + a * (0.55 * Math.sin(px * 0.42 + s) + 0.3 * Math.sin(px * 0.93 + s * 2.1) + 0.1 * Math.sin(px * 2.1 + s));
+  const hill = (L) => { const [z, , color] = L, geo = new THREE.PlaneGeometry(46, 1, 320, 24), p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) { const px = p.getX(i), t = 0.5 - p.getY(i), y = top(L, px); p.setXYZ(i, px, y - 0.9 * (1 - Math.cos(t * 1.57)) * 1.2 - t * t * 2.2, z + Math.sin(t * 1.57) * 6); }
+    geo.computeVertexNormals(); const m = new THREE.Mesh(geo, mat(color, { roughness: 0.85, clearcoat: 0, side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true; scene.add(m); };
+  layers.forEach(hill);
+  const tree = (L, px, s, c) => { const y = top(layers[L], px) - 0.05, z = layers[L][0] + 0.7, t = new THREE.Group();
+    add(t, new THREE.CylinderGeometry(0.05, 0.07, 0.5, 12), M.wood, 0, 0.15, 0);
+    t.add(mesh(blend(0.18, ball([0, 0.62, 0], 0.32), ball([0.24, 0.5, 0.05], 0.22), ball([-0.24, 0.5, 0], 0.23), ball([0.05, 0.88, 0], 0.22)), [-0.6, 0.1, -0.5], [0.6, 1.25, 0.5], mat(c, { roughness: 0.8, clearcoat: 0 }), 0.03)); t.position.set(px, y, z); t.scale.setScalar(s); scene.add(t); };
+  for (const [L, px, s, c] of [[1, -2.3, 1.3, "#3c9a5f"], [1, 4.6, 1.2, "#3c9a5f"], [2, -3.6, 1.2, "#2f8a52"], [2, -2.7, 0.85, "#3f9f62"], [2, 1.7, 1.0, "#3f9f62"], [3, 2.1, 1.0, "#2b8450"], [3, -1.9, 0.8, "#2b8450"], [2, 7.2, 1.3, "#2f8a52"], [1, 9.4, 1.4, "#3c9a5f"], [2, -8.2, 1.4, "#3f9f62"], [1, -9.7, 1.3, "#3c9a5f"], [3, 5.6, 1.1, "#2b8450"], [3, -6.2, 1.2, "#2f8a52"]]) tree(L, px, s, c);
+  // The nearest house, small and far away.
+  const H = new THREE.Group(); box(H, 0.9, 0.55, 0.7, mat("#f3ead6"), 0, 0.27, 0, 0.03);
+  const roof = add(H, new THREE.CylinderGeometry(0.001, 0.78, 0.45, 4), mat("#ffc72c"), 0, 0.76, 0); roof.rotation.y = Math.PI / 4;
+  box(H, 0.17, 0.33, 0.03, mat("#11603c"), -0.18, 0.17, 0.36, 0.01); box(H, 0.18, 0.17, 0.03, new THREE.MeshBasicMaterial({ color: "#ffe28a" }), 0.19, 0.3, 0.36, 0.01);
+  const [hl, hx] = tall ? [3, 0.75] : [2, -0.2]; H.position.set(hx, top(layers[hl], hx) - 0.08, layers[hl][0] + 1); H.rotation.y = 0.35; scene.add(H);
+  for (const [px, py, z, s] of [[-3, 7.2, -24, 1.1], [4.2, 9.4, -25, 0.9], [-9, 6.6, -24, 1.2], [11, 8.2, -25, 1.3]]) {
+    const c = mesh(blend(0.35, ball([0, 0, 0], 0.62), ball([0.75, -0.12, 0], 0.46), ball([-0.75, -0.14, 0], 0.42), ball([0.32, 0.3, 0], 0.42)), [-1.4, -0.9, -0.9], [1.5, 0.95, 0.9], mat("#7fc39a", { roughness: 0.9, clearcoat: 0, transparent: true, opacity: 0.55 }), 0.06);
+    c.castShadow = false; c.position.set(px, py, z); c.scale.set(s, s * 0.62, s); scene.add(c); }
+  const cam = new THREE.PerspectiveCamera(tall ? 44 : 34, w / h, 0.1, 80); cam.position.set(0, 2.3, 7); cam.lookAt(0, tall ? 0.9 : 1.6, -10);
+  return shot(r, scene, cam);
+}

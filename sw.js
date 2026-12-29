@@ -1,13 +1,13 @@
 // Saves the whole app on the device so it works without internet.
 // The two version lines are written by build-sw.mjs. Run it after changing any file listed here.
-const APP_VERSION = "a077f2175230";
+const APP_VERSION = "87324b018585";
 const MODEL_VERSION = "07e66adcdfcb";
 
 const APP_FILES = [
   "./", "index.html", "app.js", "rule.js",
   "visit.html", "visit.js", "flow.js", "brand.css",
-  "offline.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",
-  "img/hero.webp", "img/hero-phone.webp", "img/step-seat.webp", "img/step-phone.webp", "img/step-frame.webp", "img/step-two.webp",
+  "offline.js", "glass.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",
+  "img/land-tall.webp", "img/land-wide.webp", "img/hero.webp", "img/hero-phone.webp", "img/step-seat.webp", "img/step-phone.webp", "img/step-frame.webp", "img/step-two.webp",
 ];
 // Kept apart because they are about 20 MB: an app update does not download them again.
 const MODEL_FILES = [

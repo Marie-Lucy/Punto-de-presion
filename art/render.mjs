@@ -21,4 +21,5 @@ if (!only || only === "hero") {
   save("hero", h.base); save("hero-phone", h.phone); console.log("line starts at", h.line.map((v) => (v * 100).toFixed(1) + "%").join(", "));
 }
 if (!only || only === "icons") for (const k of ["seat", "phone", "frame", "two"]) save(`step-${k}`, await p.evaluate(async (n) => (await import("/scene.js")).icon(n), k));
+if (!only || only === "land") for (const [n, w, h] of [["land-tall", 900, 1950], ["land-wide", 1920, 1200]]) save(n, await p.evaluate(async ([w, h]) => (await import("/scene.js")).landscape(w, h), [w, h]));
 await b.close(); server.close();

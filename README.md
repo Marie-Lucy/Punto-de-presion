@@ -22,6 +22,9 @@ Updates download in the background and start the next time the app is opened. Af
 ## Illustrations
 The 3D pictures are original and modeled in code: see `art/scene.js`. To render them again, install `three` and `playwright` in a separate folder and run `node art/render.mjs <that folder> <output folder>`. The results are cropped and saved as WebP in `img/`.
 
+## Glass effect
+`glass.js` bends the live page behind each panel's edge with a browser filter. The idea comes from [liquid-glass-js](https://github.com/dashersw/liquid-glass-js) by Armagan Amcalar (MIT); this is a separate, lighter implementation. Safari shows frosted glass without the bend. Slow phones and the camera screen use plain panels so body detection keeps its speed.
+
 ## Development
 Nothing to install. On a computer, run `python3 -m http.server` and open `http://localhost:8000`. Tests: `node --test`.
 
