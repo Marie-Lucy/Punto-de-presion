@@ -1,20 +1,14 @@
-import { FilesetResolver, PoseLandmarker } from "./vendor/vision_bundle.mjs";
+import { detector, engine, loadDetector, openCamera, draw, cameraError, MESSAGE, REASON } from "./pose.js";
 import { analyze, summarize, createPlan, score, median, LIMITS } from "./rule.js";
 
 const $ = (id) => document.getElementById(id);
-const video = $("video"), canvas = $("overlay"), ctx = canvas.getContext("2d");
-const MESSAGE = { good: "Good", low: "Raise your arm", high: "Lower your arm", unclear: "I can’t see well" };
-const REASON = {
-  person: "I can’t find a person.", hidden: "I can’t clearly see the shoulder, elbow or hip.",
-  outside: "Move the phone back: the body is outside the picture.", far: "Move the phone closer.",
-  sideways: "Place the phone to the person’s side.",
-};
+const video = $("video"), canvas = $("overlay");
 const POSE = {
   table: "Arm resting on the table, at heart level",
   lap: "Hand on the lap", hanging: "Arm hanging at the side",
 };
 const SETTLE_MS = 3000, MEASURE_MS = 2500;
-let detector, engine = "", frontCamera = false, stream, lastTime = -1, timings = [];
+let frontCamera = false, lastTime = -1, timings = [];
 let run = null; // { plan, trials, phase: "waiting"|"settling"|"measuring", since, frames }
 let busy = false;
 
@@ -27,66 +21,22 @@ function goTo(id) {
   for (const s of ["start", "camera", "results"]) $(s).hidden = s !== id;
 }
 
-async function loadDetector() {
-  if (detector) return;
-  const files = await FilesetResolver.forVisionTasks(new URL("vendor/wasm", document.baseURI).href);
-  const create = (delegate) => PoseLandmarker.createFromOptions(files, {
-    baseOptions: { modelAssetPath: "vendor/pose_landmarker_lite.task", delegate },
-    runningMode: "VIDEO", numPoses: 1,
-  });
-  try { detector = await create("GPU"); engine = "GPU"; }
-  catch { detector = await create("CPU"); engine = "CPU"; }
-}
-
-async function openCamera() {
-  stream?.getTracks().forEach((t) => t.stop());
-  stream = await navigator.mediaDevices.getUserMedia({
-    audio: false,
-    video: { facingMode: frontCamera ? "user" : "environment", width: { ideal: 640 }, height: { ideal: 480 } },
-  });
-  video.srcObject = stream;
-  await video.play();
-}
-
 async function start() {
   if (busy) return;
   busy = true;
   goTo("camera");
   $("begin").disabled = true;
   try {
-    if (!navigator.mediaDevices) throw new DOMException("", "NeedsHttps");
     show("Opening the camera…");
-    await openCamera();
+    await openCamera(video, frontCamera);
     show("Loading…", "", "The first visit downloads about 20 MB.");
     const firstLoad = !detector;
     await loadDetector();
     $("begin").disabled = false;
     if (firstLoad) requestAnimationFrame(loop);
   } catch (e) {
-    const text = {
-      NotAllowedError: "Camera permission is needed", NotFoundError: "No camera found",
-      NotReadableError: "Another app is using the camera", NeedsHttps: "Open this page with https",
-    }[e.name] || "This browser could not start the test";
-    show(text, "", `Details: ${e.name || ""} ${e.message || e}. Update Chrome and reload the page.`);
+    show(cameraError(e), "", `Details: ${e.name || ""} ${e.message || e}. Update Chrome and reload the page.`);
   } finally { busy = false; }
-}
-
-function draw(points, result) {
-  canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-  if (!result.side) return;
-  const p = (i) => [points[i].x * canvas.width, points[i].y * canvas.height];
-  const { shoulder, elbow, hip, wrist } = result.side;
-  ctx.lineWidth = Math.max(4, canvas.width / 110); ctx.lineCap = "round";
-  ctx.strokeStyle = "#ffffff";
-  ctx.beginPath(); ctx.moveTo(...p(hip)); ctx.lineTo(...p(shoulder)); ctx.lineTo(...p(elbow)); ctx.lineTo(...p(wrist)); ctx.stroke();
-  // Guide line: below it, the app says "Raise your arm".
-  const [sx, sy] = p(shoulder), [hx, hy] = p(hip);
-  const y = sy + LIMITS.low * Math.hypot(hx - sx, hy - sy);
-  ctx.strokeStyle = "#ffc72c"; ctx.setLineDash([12, 12]);
-  ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); ctx.setLineDash([]);
-  const [ex, ey] = p(elbow);
-  ctx.fillStyle = "#ffc72c"; ctx.beginPath();
-  ctx.arc((sx + ex) / 2, (sy + ey) / 2, ctx.lineWidth * 2, 0, 7); ctx.fill();
 }
 
 function loop() {
@@ -102,7 +52,7 @@ function loop() {
   timings.push(performance.now() - t0);
   if (timings.length > 600) timings.shift();
   const result = analyze(points, video.videoWidth, video.videoHeight);
-  draw(points, result);
+  draw(canvas, video, points, result);
   if (!run) show(MESSAGE[result.state], result.state, result.reason ? REASON[result.reason] : `Arm drop: ${result.drop.toFixed(2)}`);
   else if (run.phase === "measuring") run.frames.push(result);
 }
@@ -139,7 +89,7 @@ function leaveRun() {
 function finish() {
   const { trials } = run, s = score(trials), ms = Math.round(median(timings));
   leaveRun();
-  stream.getTracks().forEach((t) => t.stop());
+  video.srcObject.getTracks().forEach((t) => t.stop());
   $("title").textContent = `${s.correct} of ${s.total} correct`;
   $("summary").textContent = `${s.passed ? "Reached the target of 16: continue with the camera." : "Below 16: review the data before deciding."} ` +
     `Good arm position: ${s.goodArm} of 10. Low arm: ${s.lowArm} of 10. Unclear: ${s.unclear}. Time per image: ${ms} ms (${engine}).`;

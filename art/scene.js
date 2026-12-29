@@ -36,16 +36,22 @@ export function head(g, [x, y, z] = [0.035, 1.285, 0], hair = M.hair, skin = M.s
   g.add(o); return o;
 }
 
-function person(g, { cuff = true } = {}) {
+// Arm positions compared in the ARMS trial: on a table, hand on the lap, hanging at the side.
+const ARMS = { table: [ELBOW, HAND], lap: [[0.06, 0.722, 0.225], [0.3, 0.655, 0.125]], side: [[-0.02, 0.716, 0.262], [0.02, 0.45, 0.275]] };
+
+function person(g, { cuff = true, arm: pose = "table" } = {}) {
+  const [elbow, palm] = ARMS[pose], mid = SHOULDER.map((v, i) => (v + elbow[i]) / 2);
   const torso = blend(0.1, egg([0, 0.68, 0], [0.13, 0.17, 0.17]), egg([0.005, 0.88, 0], [0.12, 0.2, 0.165]), limb([0, 1.03, -0.13], [0, 1.03, 0.13], 0.066));
-  const near = limb([0, 1.03, 0.15], [0.055, 0.965, 0.2], 0.066, 0.063), far1 = limb([-0.01, 1.03, -0.13], [0.012, 0.9, -0.2], 0.06, 0.056);
+  const near = limb([0, 1.03, 0.15], SHOULDER.map((v, i) => v + (elbow[i] - v) * 0.27), 0.066, 0.063), far1 = limb([-0.01, 1.03, -0.13], [0.012, 0.9, -0.2], 0.06, 0.056);
   g.add(mesh(blend(0.07, torso, near, far1), [-0.2, 0.46, -0.32], [0.22, 1.16, 0.32], M.shirt));
   const leg = (s) => blend(0.05, limb([0.0, 0.55, s * 0.085], [0.42, 0.55, s * 0.095], 0.085, 0.07), limb([0.42, 0.55, s * 0.095], [0.42, 0.14, s * 0.095], 0.069, 0.055));
   g.add(mesh(blend(0.04, egg([0, 0.56, 0], [0.135, 0.1, 0.17]), leg(1), leg(-1)), [-0.18, 0.05, -0.22], [0.54, 0.7, 0.22], M.pants));
   const hand = (s, H) => blend(0.02, egg(H, [0.05, 0.026, 0.036]), limb([H[0] - 0.005, H[1] + 0.004, H[2] - s * 0.03], [H[0] + 0.03, H[1], H[2] - s * 0.052], 0.012),
     ...[-0.024, -0.008, 0.008, 0.024].map((d) => limb([H[0] + 0.03, H[1], H[2] + d], [H[0] + 0.08 - Math.abs(d) * 0.5, H[1] - 0.008, H[2] + d * 1.1], 0.0105)));
-  const arm = blend(0.035, limb([0.02, 1.0, 0.19], ELBOW, 0.046, 0.043), limb(ELBOW, HAND, 0.042, 0.029), hand(1, HAND));
-  g.add(mesh(arm, [-0.06, 0.7, 0.08], [0.6, 1.1, 0.32], M.skin, 0.006));
+  const down = ([x, y, z]) => blend(0.02, egg([x, y, z], [0.036, 0.05, 0.026]), limb([x + 0.03, y + 0.01, z], [x + 0.052, y - 0.03, z], 0.012),
+    ...[-0.024, -0.008, 0.008, 0.024].map((d) => limb([x + d, y - 0.03, z], [x + d * 1.1, y - 0.08 + Math.abs(d) * 0.5, z], 0.0105)));
+  const arm = blend(0.035, limb([0.02, 1.0, 0.19], elbow, 0.046, 0.043), limb(elbow, palm, 0.042, 0.029), pose === "side" ? down(palm) : hand(1, palm));
+  g.add(mesh(arm, [-0.1, Math.min(0.7, palm[1] - 0.12), 0.05], [0.6, 1.1, 0.32], M.skin, 0.006));
   const F = [0.36, 0.655, -0.12], far = blend(0.035, limb([0.02, 1.0, -0.19], [0.06, 0.76, -0.23], 0.046, 0.042), limb([0.06, 0.76, -0.23], F, 0.041, 0.029), hand(-1, F));
   g.add(mesh(far, [-0.06, 0.6, -0.32], [0.5, 1.1, -0.02], M.skin, 0.007));
   g.add(mesh(limb([0, 1.05, 0], [0.012, 1.2, 0], 0.056, 0.05), [-0.1, 0.95, -0.1], [0.1, 1.28, 0.1], M.skin));
@@ -56,10 +62,10 @@ function person(g, { cuff = true } = {}) {
   }
   head(g).rotation.y = -0.55;
   if (cuff) {
-    const d = new THREE.Vector3(...ELBOW).sub(new THREE.Vector3(...SHOULDER)).normalize();
-    const c = add(g, new THREE.LatheGeometry([[0.05, -0.062], [0.061, -0.062], [0.066, -0.055], [0.068, 0], [0.066, 0.055], [0.061, 0.062], [0.05, 0.062]].map((p) => new THREE.Vector2(...p)), 48), M.cuff, ...MID);
+    const d = new THREE.Vector3(...elbow).sub(new THREE.Vector3(...SHOULDER)).normalize();
+    const c = add(g, new THREE.LatheGeometry([[0.05, -0.062], [0.061, -0.062], [0.066, -0.055], [0.068, 0], [0.066, 0.055], [0.061, 0.062], [0.05, 0.062]].map((p) => new THREE.Vector2(...p)), 48), M.cuff, ...mid);
     c.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), d);
-    const band = add(g, new THREE.CylinderGeometry(0.0695, 0.0695, 0.014, 48, 1, true), M.sun, ...MID); band.quaternion.copy(c.quaternion);
+    const band = add(g, new THREE.CylinderGeometry(0.0695, 0.0695, 0.014, 48, 1, true), M.sun, ...mid); band.quaternion.copy(c.quaternion);
   }
 }
 function chair(g) {
@@ -213,7 +219,7 @@ const band = (g, x, y, z) => { const o = new THREE.Group(); o.position.set(x, y,
   add(o, new THREE.CylinderGeometry(0.373, 0.373, 0.05, 64, 1, true), M.sun, 0, 0, 0); g.add(o); return o; };
 const tube = (g, ...ps) => add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ps.map((p) => new THREE.Vector3(...p))), 80, 0.028, 12), M.frame, 0, 0, 0);
 
-export function question(kind) {
+export function question(kind, arm = "table") {
   const { r, scene } = setup(1080, 720), g = new THREE.Group(); scene.add(g);
   const cam = new THREE.PerspectiveCamera(20, 1.5, 0.1, 30), look = (p, t) => { cam.position.set(...p); cam.lookAt(...t); };
   const beam = (a, b, z) => { for (const [q, o] of [[0.004, 1], [0.011, 0.3], [0.022, 0.1]]) { const v = new THREE.Vector3(b[0] - a[0], b[1] - a[1], 0), m = new THREE.Mesh(new THREE.CylinderGeometry(q, q, v.length(), 12), glow(o)); m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()); g.add(m); } };
@@ -229,7 +235,7 @@ export function question(kind) {
       c.add(mesh(blend(0.02, limb([-0.15, -0.07, 0.07], [-0.04, -0.19, 0.07], 0.038), limb([-0.04, -0.19, 0.07], [0.17, 0.08, 0.07], 0.038)), [-0.25, -0.28, 0], [0.27, 0.18, 0.14], M.sun, 0.01));
       c.position.set(0.68, 0.03, 0.12); c.rotation.y = -0.3; g.add(c); look([0.1, 0.8, 5.2], [0.12, 0.02, 0]); }
   } else {
-    chair(g); if (kind === "arm" || kind === "cuff") table(g); person(g); ground(0);
+    chair(g); if (arm === "table" && (kind === "arm" || kind === "cuff")) table(g); person(g, { arm }); ground(0);
     if (kind === "cuff") look([1.0, 1.3, 2.5], [0.13, 0.9, 0.12]);
     if (kind === "arm") { beam([-0.42, HEART], [0.95, HEART], 0.3); look([0.9, 1.25, 3.5], [0.26, 0.93, 0.05]); }
     if (kind === "back") { beam([-0.165, 0.5], [-0.15, 1.16], 0.26); look([-1.0, 1.15, 3.4], [0.02, 0.84, 0]); }

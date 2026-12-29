@@ -28,6 +28,9 @@ The 3D pictures are original and modeled in code: see `art/scene.js`. To render 
 ## Glass effect
 `glass.js` bends the live page behind each panel's edge with a browser filter. The idea comes from [liquid-glass-js](https://github.com/dashersw/liquid-glass-js) by Armagan Amcalar (MIT); this is a separate, lighter implementation. Safari shows frosted glass without the bend. Slow phones and the camera screen use plain panels so body detection keeps its speed.
 
+## Voice
+`audio/lines.json` holds the text and `audio/record.py` turns it into sound with [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) and the Piper voice `en_US-ljspeech-high`, trained on the public domain LJ Speech recordings. It is a synthetic voice.
+
 ## Development
 Nothing to install. On a computer, run `python3 -m http.server` and open `http://localhost:8000`. Tests: `node --test`.
 
@@ -37,12 +40,14 @@ Video is processed on the device; it is not saved or sent. MediaPipe tries to se
 ## Third-party components
 MediaPipe Tasks Vision 1.5.0 and the Pose Landmarker lite model, by Google (Apache 2.0, see `vendor/LICENSE`). All files are served from this project.
 
-## Guided visit (in progress)
+## Guided visit
 The home page guides one full visit: equipment check, five-minute rest, two readings at least one minute apart, and a sheet for the clinic. Open `?demo=1` to try it without a monitor; timers last five seconds and the sheet is marked as sample data.
 
-- Position is confirmed by the helper for now. The camera check will be connected after it is tested with real people.
+- The helper confirms the position. A camera hint is built but hidden until it is tested with real people; add `?camera=1` to try it. In a check with three drawings it told a correctly placed arm to rise, so its limit is not ready.
+- Recorded English prompts read each step aloud and work offline. A button turns them off.
+- "Why arm position matters" compares three arm positions with averages from the ARMS trial. It is a lesson, not a correction.
 - It never labels a reading as high or low. A bad position only marks the reading "Repeat"; the number is never changed.
-- Readings stay in memory and are cleared when the visit ends. The device stores only whether the monitor is marked "Do not use", with the date and reason, and the bright light setting.
+- Readings stay in memory and are cleared when the visit ends. The device stores only whether the monitor is marked "Do not use", with the date and reason, and the bright light and voice settings.
 - The safety warning is based on American Heart Association guidance and still needs review by a health professional.
 
-Sources: [AHA, when to call 911](https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings/when-to-call-911-for-high-blood-pressure) and [CDC, measuring your blood pressure](https://www.cdc.gov/high-blood-pressure/measure/index.html).
+Sources: [ARMS trial, JAMA Internal Medicine 2024](https://doi.org/10.1001/jamainternmed.2024.5213), [AHA, when to call 911](https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings/when-to-call-911-for-high-blood-pressure) and [CDC, measuring your blood pressure](https://www.cdc.gov/high-blood-pressure/measure/index.html).

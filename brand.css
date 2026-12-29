@@ -77,7 +77,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #message{font-size:1.625rem;line-height:1.25;letter-spacing:-.01em;font-weight:700;text-align:center;padding:16px;border-radius:28px;margin:16px 0 8px}
 #message[data-state=good]{background:var(--mint);text-shadow:none;color:var(--forest)}
 #message[data-state=low],#message[data-state=high]{background:#fff;text-shadow:none;color:var(--forest)}
-#detail{font-size:1rem;text-align:center;min-height:26px;font-weight:600;padding:2px 14px;border-radius:16px;width:fit-content;margin:0 auto;background:#062b1ab3}
+#detail{font-size:1.0625rem;text-align:center;min-height:26px;font-weight:600;padding:2px 14px;border-radius:16px;width:fit-content;margin:0 auto;background:#062b1ab3}
 #detail:empty{visibility:hidden}
 #results table{border-collapse:collapse;width:100%;font-size:1.0625rem;margin-top:16px}
 #results td,#results th{text-align:left;padding:10px 5px;border-bottom:1px solid var(--line)}
@@ -88,6 +88,11 @@ textarea{border:0;border-radius:16px;padding:12px;font-size:1rem;background:var(
 dialog{position:fixed;width:min(calc(100% - 40px),420px);border:0;padding:24px 20px 14px;color:#fff;background:linear-gradient(160deg,#0f4e30f2,#062b1af7)!important}
 dialog::backdrop{background:#00160ba6}
 dialog h2{margin:0 0 6px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin:14px 0;border-radius:30px;background:#00160b66}
+.tabs button{margin:0;padding:8px 4px;min-height:52px;font-size:1.0625rem;line-height:1.15;background:none;box-shadow:none;color:#fff}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--forest)}
+.effect{min-height:112px;text-align:center}.effect b{display:block;font-size:2.25rem;line-height:1.2}
+.bright .tabs{background:#dfe9e3}.bright .tabs button:not(.sec,.no,.plain){color:#062314;box-shadow:none}.bright .tabs button[aria-pressed=true]{outline:2px solid #08341e}
 .time{font-size:5.75rem;font-weight:700;letter-spacing:-.03em;text-align:center;line-height:1.1;margin:28px 0;font-variant-numeric:tabular-nums}
 .numbers label{display:block;font-weight:600;margin:16px 0}
 .numbers input{display:block;width:100%;font:700 2.5rem -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;padding:10px 18px;border:0;border-radius:20px;background:#fff;color:var(--forest);margin-top:8px}

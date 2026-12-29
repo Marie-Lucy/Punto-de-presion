@@ -16,7 +16,15 @@ export const PREPARE = [
 export const POSITION = [
   { id: "arm", ask: "Is the arm on the table, with the cuff at chest height?", alt: "An arm resting on a table. A line shows the cuff level with the heart.", fix: "Raise the arm with a folded towel or book until the cuff is at chest height." },
   { id: "back", ask: "Is the back against the chair?", alt: "A person sitting with their back against the chair.", fix: "Sit all the way back in the chair." },
-  { id: "legs", ask: "Are both feet flat, with legs uncrossed?", alt: "Two feet flat on the floor, side by side.", fix: "Uncross the legs. Put a box under the feet if they do not reach the floor." },
+  { id: "legs", ask: "Are both feet flat, and the legs not crossed?", alt: "Two feet flat on the floor, side by side.", fix: "Do not cross the legs. Put a box under the feet if they do not reach the floor." },
+];
+
+// Average rise with the arm in a wrong position, compared with the arm on a desk, in mmHg.
+// ARMS trial, 133 adults, JAMA Internal Medicine 2024, doi 10.1001/jamainternmed.2024.5213
+export const LESSON = [
+  { id: "table", name: "On the table", top: 0, bottom: 0, alt: "The arm rests on a table." },
+  { id: "lap", name: "On the lap", top: 3.9, bottom: 4.0, alt: "The hand rests on the lap." },
+  { id: "side", name: "Hanging", top: 6.5, bottom: 4.4, alt: "The arm hangs at the side." },
 ];
 
 export const failed = (items, answers) => items.filter((i) => answers[i.id] === false);

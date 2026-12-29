@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- Blocks every external connection. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+<!-- Blocks every external connection, including MediaPipe usage logs. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' data: blob:">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Punto de Presión</title>
 <meta name="theme-color" content="#08341e">
