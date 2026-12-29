@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 html{overscroll-behavior:contain}
 body{margin:0;font:19px/1.45 system-ui,sans-serif;background:#f3f6f5;color:#12302c}
-main{max-width:640px;margin:auto;padding:16px 16px 40px}
+main{max-width:640px;margin:auto;padding:16px 16px 20px}
 h1{font-size:29px;line-height:1.2;margin:8px 0 10px;outline:none}
 h2{font-size:21px;margin:22px 0 6px}
 p{margin:8px 0}
@@ -32,11 +32,12 @@ fieldset .fix{margin:10px 0 0;padding:12px;border-radius:10px;background:#ffdca3
 .sheet th{font-size:16px}
 .sheet .big{font-size:26px;font-weight:700;white-space:nowrap}
 .sample{font-weight:700;color:#a3301c}
+#offline{max-width:640px;margin:auto;padding:0 16px 24px;font-size:16px;color:#3c5a55}
 [hidden]{display:none!important}
 @media print{
   body{background:#fff;color:#000;font-size:14pt}
   main{max-width:none;padding:0}
-  main>*:not(.sheet),#demo{display:none!important}
+  main>*:not(.sheet),#demo,#offline{display:none!important}
   .sheet{border:0;padding:0}
   .sheet+.sheet{border-top:1px dashed #000;margin-top:14mm;padding-top:14mm}
   .sheet .blank td{height:13mm}

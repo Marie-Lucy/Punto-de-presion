@@ -14,6 +14,11 @@ The practical target to continue is 16 of 20. "I can't see well" counts as a mis
 ## How it decides
 It measures how far the middle of the upper arm sits below the shoulder, divided by torso length. Above 0.24 it says "Raise your arm". That number is provisional and will be tuned with real tests.
 
+## Offline use
+The first visit saves the whole app on the device (about 20 MB). Wait for "Ready to use without internet" before going offline. On Android, Chrome can also install it from **Add to Home screen**. If the browser's site data is deleted, the app must be saved again.
+
+Updates download in the background and start the next time the app is opened. After changing a file, run `node build-sw.mjs`; a test fails if this is forgotten.
+
 ## Development
 Nothing to install. On a computer, run `python3 -m http.server` and open `http://localhost:8000`. Tests: `node --test`.
 
