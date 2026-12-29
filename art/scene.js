@@ -1,0 +1,158 @@
+// Punto de Presión illustrations, modeled in code. Units are meters; the person faces +x.
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { ball, egg, limb, blend, cut, mesh } from "./shapes.js";
+
+const HEART = 0.905; // height of the heart, and of the middle of the cuff
+const mat = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.5, ...o });
+const M = {
+  skin: mat("#b9774d"), shirt: mat("#3fae78"), pants: mat("#2c4a6e"), hair: mat("#d9dcda", { roughness: 0.75 }),
+  shoe: mat("#ffc72c"), sole: mat("#ffffff"), wood: mat("#d9a066"), dark: mat("#1c1512", { roughness: 0.25 }),
+  cuff: mat("#f4f7f5"), frame: mat("#0b2a1b", { metalness: 0.4, roughness: 0.3 }), white: mat("#ffffff"), sun: mat("#ffc72c"), mint: mat("#8fe3b8"),
+};
+const glow = (o = 1, color = "#ffd65c") => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: o, depthWrite: false, toneMapped: false });
+const add = (g, geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+const box = (g, w, h, d, m, x, y, z, r = 0.018) => add(g, new RoundedBoxGeometry(w, h, d, 5, r), m, x, y, z);
+
+const SHOULDER = [0, 1.03, 0.185], ELBOW = [0.2, 0.79, 0.235], HAND = [0.46, 0.785, 0.2];
+const MID = SHOULDER.map((v, i) => (v + ELBOW[i]) / 2);
+
+export function head(g, [x, y, z] = [0.035, 1.285, 0], hair = M.hair, skin = M.skin, bun = true) {
+  const o = new THREE.Group(); o.position.set(x, y, z);
+  const face = blend(0.05, egg([0, 0, 0], [0.145, 0.158, 0.14]), egg([0.03, -0.065, 0], [0.115, 0.095, 0.112]), ball([0.152, -0.018, 0], 0.021),
+    egg([-0.012, -0.015, 0.142], [0.024, 0.036, 0.018]), egg([-0.012, -0.015, -0.142], [0.024, 0.036, 0.018]));
+  o.add(mesh(face, [-0.18, -0.2, -0.19], [0.2, 0.19, 0.19], skin, 0.006));
+  const cap = cut(blend(0.03, egg([-0.018, 0.026, 0], [0.162, 0.165, 0.157])), blend(0.05, egg([0.13, -0.045, 0], [0.15, 0.13, 0.17]), egg([0.03, -0.17, 0], [0.2, 0.13, 0.25])));
+  o.add(mesh(cap, [-0.21, -0.16, -0.19], [0.18, 0.22, 0.19], hair, 0.0045));
+  if (bun) { add(o, new THREE.SphereGeometry(0.066, 32, 24), hair, -0.15, 0.13, 0); add(o, new THREE.TorusGeometry(0.043, 0.012, 12, 32), M.sun, -0.112, 0.098, 0).rotation.set(0, Math.PI / 2, 0.85, "ZYX"); }
+  for (const s of [-1, 1]) {
+    const eye = add(o, new THREE.SphereGeometry(0.0165, 24, 16), M.dark, 0.133, 0.006, s * 0.053); eye.scale.set(0.6, 1.25, 1);
+    add(o, new THREE.SphereGeometry(0.005, 12, 8), M.white, 0.1445, 0.014, s * 0.053 + 0.004);
+    o.add(mesh(limb([0.139, 0.052, s * 0.034], [0.127, 0.046, s * 0.074], 0.006), [0.1, 0.02, -0.1], [0.16, 0.07, 0.1], hair, 0.003));
+  }
+  const smile = new THREE.CatmullRomCurve3([-1, -0.5, 0, 0.5, 1].map((t) => new THREE.Vector3(0.1505 - 0.013 * t * t, -0.078 + 0.017 * t * t, t * 0.042)));
+  add(o, new THREE.TubeGeometry(smile, 24, 0.0055, 8), mat("#7a3b2a"), 0, 0, 0);
+  g.add(o); return o;
+}
+
+function person(g, { cuff = true } = {}) {
+  const torso = blend(0.1, egg([0, 0.68, 0], [0.13, 0.17, 0.17]), egg([0.005, 0.88, 0], [0.12, 0.2, 0.165]), limb([0, 1.03, -0.13], [0, 1.03, 0.13], 0.066));
+  const near = limb([0, 1.03, 0.15], [0.055, 0.965, 0.2], 0.066, 0.063), far1 = limb([-0.01, 1.03, -0.13], [0.012, 0.9, -0.2], 0.06, 0.056);
+  g.add(mesh(blend(0.07, torso, near, far1), [-0.2, 0.46, -0.32], [0.22, 1.16, 0.32], M.shirt));
+  const leg = (s) => blend(0.05, limb([0.0, 0.55, s * 0.085], [0.42, 0.55, s * 0.095], 0.085, 0.07), limb([0.42, 0.55, s * 0.095], [0.42, 0.14, s * 0.095], 0.069, 0.055));
+  g.add(mesh(blend(0.04, egg([0, 0.56, 0], [0.135, 0.1, 0.17]), leg(1), leg(-1)), [-0.18, 0.05, -0.22], [0.54, 0.7, 0.22], M.pants));
+  const hand = (s, H) => blend(0.02, egg(H, [0.05, 0.026, 0.036]), limb([H[0] - 0.005, H[1] + 0.004, H[2] - s * 0.03], [H[0] + 0.03, H[1], H[2] - s * 0.052], 0.012),
+    ...[-0.024, -0.008, 0.008, 0.024].map((d) => limb([H[0] + 0.03, H[1], H[2] + d], [H[0] + 0.08 - Math.abs(d) * 0.5, H[1] - 0.008, H[2] + d * 1.1], 0.0105)));
+  const arm = blend(0.035, limb([0.02, 1.0, 0.19], ELBOW, 0.046, 0.043), limb(ELBOW, HAND, 0.042, 0.029), hand(1, HAND));
+  g.add(mesh(arm, [-0.06, 0.7, 0.08], [0.6, 1.1, 0.32], M.skin, 0.006));
+  const F = [0.36, 0.655, -0.12], far = blend(0.035, limb([0.02, 1.0, -0.19], [0.06, 0.76, -0.23], 0.046, 0.042), limb([0.06, 0.76, -0.23], F, 0.041, 0.029), hand(-1, F));
+  g.add(mesh(far, [-0.06, 0.6, -0.32], [0.5, 1.1, -0.02], M.skin, 0.007));
+  g.add(mesh(limb([0, 1.05, 0], [0.012, 1.2, 0], 0.056, 0.05), [-0.1, 0.95, -0.1], [0.1, 1.28, 0.1], M.skin));
+  for (const s of [-1, 1]) {
+    const z = s * 0.095, shoe = blend(0.05, egg([0.42, 0.075, z], [0.075, 0.055, 0.053]), egg([0.5, 0.055, z], [0.085, 0.04, 0.052]));
+    g.add(mesh((p) => Math.max(shoe(p), 0.028 - p[1]), [0.32, 0.01, z - 0.08], [0.6, 0.15, z + 0.08], M.shoe, 0.006));
+    g.add(mesh((p) => Math.max(shoe(p) - 0.005, p[1] - 0.034, 0.008 - p[1]), [0.32, 0, z - 0.08], [0.61, 0.06, z + 0.08], M.sole, 0.005));
+  }
+  head(g).rotation.y = -0.55;
+  if (cuff) {
+    const d = new THREE.Vector3(...ELBOW).sub(new THREE.Vector3(...SHOULDER)).normalize();
+    const c = add(g, new THREE.LatheGeometry([[0.05, -0.062], [0.061, -0.062], [0.066, -0.055], [0.068, 0], [0.066, 0.055], [0.061, 0.062], [0.05, 0.062]].map((p) => new THREE.Vector2(...p)), 48), M.cuff, ...MID);
+    c.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), d);
+    const band = add(g, new THREE.CylinderGeometry(0.0695, 0.0695, 0.014, 48, 1, true), M.sun, ...MID); band.quaternion.copy(c.quaternion);
+  }
+}
+function chair(g) {
+  box(g, 0.42, 0.045, 0.44, M.wood, 0.0, 0.435, 0);
+  for (const [x, z] of [[-0.18, 0.18], [-0.18, -0.18], [0.17, 0.18], [0.17, -0.18]]) add(g, new THREE.CylinderGeometry(0.02, 0.015, 0.43, 20), M.wood, x, 0.215, z);
+  for (const z of [0.18, -0.18]) { const r = add(g, new THREE.CylinderGeometry(0.018, 0.02, 0.56, 20), M.wood, -0.195, 0.71, z); r.rotation.z = 0.05; }
+  const back = box(g, 0.035, 0.2, 0.44, M.wood, -0.2, 0.89, 0); back.rotation.z = 0.05;
+}
+function table(g) {
+  box(g, 0.78, 0.04, 0.72, M.wood, 0.6, 0.725, 0.02);
+  for (const [x, z] of [[0.3, -0.27], [0.93, 0.31], [0.93, -0.27], [0.3, 0.31]]) add(g, new THREE.CylinderGeometry(0.022, 0.016, 0.7, 20), M.wood, x, 0.355, z);
+  // Monitor on the table, joined to the cuff by its tube.
+  const m = new THREE.Group(); m.position.set(0.74, 0.79, 0.0); m.rotation.y = 0.5;
+  box(m, 0.2, 0.085, 0.16, M.white, 0, 0, 0, 0.03);
+  const s = box(m, 0.13, 0.006, 0.085, M.frame, -0.012, 0.043, -0.012, 0.003); s.castShadow = false;
+  add(m, new THREE.CylinderGeometry(0.016, 0.016, 0.012, 32), M.sun, 0.035, 0.046, 0.055);
+  g.add(m);
+  const tube = new THREE.CatmullRomCurve3([[0.13, 0.86, 0.17], [0.22, 0.8, 0.1], [0.4, 0.76, 0.05], [0.56, 0.758, 0.1], [0.66, 0.775, 0.05]].map((p) => new THREE.Vector3(...p)));
+  add(g, new THREE.TubeGeometry(tube, 60, 0.008, 10), M.frame, 0, 0, 0);
+}
+function phone(g, texture) {
+  box(g, 0.44, 0.88, 0.045, M.frame, 0, 0, 0, 0.022);
+  const w = 0.405, h = 0.845, r = 0.045, s = new THREE.Shape();
+  s.moveTo(-w / 2 + r, -h / 2); s.lineTo(w / 2 - r, -h / 2); s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r); s.lineTo(w / 2, h / 2 - r); s.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2);
+  s.lineTo(-w / 2 + r, h / 2); s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); s.lineTo(-w / 2, -h / 2 + r); s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+  const geo = new THREE.ShapeGeometry(s, 16), uv = geo.attributes.uv, p = geo.attributes.position;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / w + 0.5, p.getY(i) / h + 0.5);
+  const o = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: texture, toneMapped: false })); o.position.z = 0.0235; g.add(o);
+}
+export function setup(w, h) {
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setSize(w, h); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 0.95;
+  document.body.replaceChildren(r.domElement);
+  const scene = new THREE.Scene();
+  scene.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.42;
+  const key = new THREE.DirectionalLight("#fff3dc", 2.1); key.position.set(1.6, 3.2, 2.6); key.target.position.set(0.4, 0.6, 0); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -1.4, right: 1.4, top: 1.4, bottom: -1.4 }); key.shadow.radius = 6; key.shadow.bias = -0.0006; key.shadow.normalBias = 0.012;
+  const rim = new THREE.DirectionalLight("#7df0b4", 1.8); rim.position.set(-2.5, 2, -2);
+  scene.add(key, key.target, rim);
+  return { r, scene };
+}
+const floor = (scene) => { const f = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.ShadowMaterial({ opacity: 0.38 })); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; scene.add(f); return f; };
+
+// What the phone sees: the same scene from the side, with the app's lines drawn on top.
+function phoneView(r, scene) {
+  const W = 480, H = 1000, cam = new THREE.PerspectiveCamera(24, W / H, 0.1, 20); cam.position.set(0.2, 0.86, 3.5); cam.lookAt(0.2, 0.86, 0);
+  const size = r.getSize(new THREE.Vector2()); r.setSize(W, H); scene.background = new THREE.Color("#1d7a4f"); r.render(scene, cam);
+  const c = Object.assign(document.createElement("canvas"), { width: W, height: H }), x = c.getContext("2d"); x.drawImage(r.domElement, 0, 0);
+  scene.background = null; r.setSize(size.x, size.y);
+  const at = (p) => { const v = new THREE.Vector3(...p).project(cam); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H]; };
+  const line = (...ps) => { x.beginPath(); ps.forEach((p, i) => x[i ? "lineTo" : "moveTo"](...at(p))); x.stroke(); };
+  x.lineCap = x.lineJoin = "round"; x.strokeStyle = "#ffc72c"; x.lineWidth = 5; x.setLineDash([16, 14]); line([-1, HEART, 0.2], [2, HEART, 0.2]); x.setLineDash([]);
+  const hip = [0, 0.57, 0.17]; x.strokeStyle = "#ffffff"; x.lineWidth = 9; line(hip, SHOULDER, ELBOW, HAND);
+  x.fillStyle = "#ffc72c"; for (const p of [hip, SHOULDER, MID, ELBOW]) { x.beginPath(); x.arc(...at(p), 13, 0, 7); x.fill(); }
+  x.strokeStyle = "#ffffff"; x.lineWidth = 9; const [a, b, d, e, q] = [50, 190, W - 50, H - 230, 56];
+  for (const [px, py, sx, sy] of [[a, b, 1, 1], [d, b, -1, 1], [a, e, 1, -1], [d, e, -1, -1]]) { x.beginPath(); x.moveTo(px + sx * q, py); x.lineTo(px, py); x.lineTo(px, py + sy * q); x.stroke(); }
+  x.fillStyle = "#08341e"; x.beginPath(); x.roundRect(W / 2 - 62, 22, 124, 30, 15); x.fill();
+  x.fillStyle = "#ffffff"; x.beginPath(); x.arc(W / 2, H - 100, 48, 0, 7); x.fill(); x.fillStyle = "#ffc72c"; x.beginPath(); x.arc(W / 2, H - 100, 37, 0, 7); x.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+const shot = (r, scene, cam) => { r.setClearColor(0, 0); r.render(scene, cam); return r.domElement.toDataURL("image/png"); };
+
+export function hero() {
+  const W = 1800, H = 1160, { r, scene } = setup(W, H);
+  const people = new THREE.Group(); chair(people); table(people); person(people); scene.add(people);
+  const texture = phoneView(r, scene);
+  const ground = floor(scene);
+  const beam = new THREE.Group();
+  for (const [radius, o] of [[0.004, 1], [0.011, 0.28], [0.022, 0.1]]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 2.0, 12), glow(o)); c.rotation.z = Math.PI / 2; c.position.set(0.45, HEART, 0.31); beam.add(c); }
+  scene.add(beam);
+  const ph = new THREE.Group(); phone(ph, texture); ph.position.set(1.33, 0.95, 0.42); ph.rotation.set(-0.02, -0.2, -0.13); scene.add(ph);
+  const cam = new THREE.PerspectiveCamera(21, W / H, 0.1, 30); cam.position.set(1.7, 1.35, 5.1); cam.lookAt(0.6, 0.735, 0.05);
+  ph.visible = false; const base = shot(r, scene, cam);
+  ph.visible = true; people.visible = ground.visible = beam.visible = false; const front = shot(r, scene, cam);
+  const v = new THREE.Vector3(-0.55, HEART, 0.31).project(cam);
+  return { base, phone: front, line: [(v.x + 1) / 2, (1 - v.y) / 2] };
+}
+export function icon(kind) {
+  const { r, scene } = setup(480, 480), g = new THREE.Group(); scene.add(g);
+  const cam = new THREE.PerspectiveCamera(20, 1, 0.1, 30);
+  if (kind === "seat") { chair(g); person(g, { cuff: false }); cam.position.set(2.2, 1.5, 4.2); cam.lookAt(0.13, 0.76, 0); }
+  if (kind === "phone") { const h = new THREE.Group(); chair(h); table(h); person(h); scene.add(h); const t = phoneView(r, scene); scene.remove(h); phone(g, t); g.rotation.set(0, -0.35, -0.1); cam.position.set(0, 0, 3.05); cam.lookAt(0, 0, 0); }
+  if (kind === "frame") {
+    chair(g); person(g);
+    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { box(g, 0.24, 0.05, 0.05, M.sun, 0.15 + sx * 0.5, 0.75 + sy * 0.82, 0.3); box(g, 0.05, 0.24, 0.05, M.sun, 0.15 + sx * 0.6, 0.75 + sy * 0.72, 0.3); }
+    cam.position.set(1.1, 1.0, 5.6); cam.lookAt(0.16, 0.75, 0.1);
+  }
+  if (kind === "two") {
+    const bust = (x, z, turn, shirt, hair, bun, skin) => { const b = new THREE.Group(); head(b, [0, 0.36, 0], hair, skin, bun);
+      b.add(mesh(limb([0, 0.05, 0], [0, 0.26, 0], 0.056, 0.05), [-0.1, -0.05, -0.1], [0.1, 0.34, 0.1], skin));
+      const s = blend(0.09, limb([0, 0.06, -0.13], [0, 0.06, 0.13], 0.075), egg([0, -0.1, 0], [0.13, 0.2, 0.2])); b.add(mesh((p) => Math.max(s(p), -0.2 - p[1]), [-0.2, -0.24, -0.3], [0.2, 0.2, 0.3], shirt)); b.position.set(x, 0, z); b.rotation.y = turn; g.add(b); };
+    bust(-0.2, 0.05, -0.95, M.shirt, M.hair, true, M.skin); bust(0.22, -0.2, -1.95, M.sun, mat("#2b1b14", { roughness: 0.7 }), false, mat("#8d5535"));
+    cam.position.set(0, 0.35, 3.05); cam.lookAt(0, 0.165, 0);
+  }
+  return shot(r, scene, cam);
+}

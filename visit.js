@@ -63,9 +63,13 @@ function start() {
   const warning = el("div", { className: "warn" },
     para("Chest pain, shortness of breath, back pain, numbness, weakness, a change in vision or trouble speaking?"),
     el("p", {}, el("strong", { textContent: "Do not wait for a reading. Call 911 or your local emergency number now." })));
+  const hero = el("figure", { className: "hero" },
+    el("img", { src: "img/hero.webp", width: 1128, height: 784, alt: "An older adult sits at a table with their back supported. The cuff on their upper arm is level with the heart." }),
+    el("img", { className: "float", src: "img/hero-phone.webp", width: 1128, height: 784, alt: "A phone to their side shows the arm position." }),
+    el("figcaption", { textContent: "Heart level" }));
   screen("", "Measure blood pressure the right way",
     para("This guide helps two people, the person being measured and a helper, use the shared arm monitor. It takes about 10 minutes."),
-    warning,
+    hero, warning,
     para("For adults 18 or older who are not pregnant. Children and pregnant people should see a health worker."),
     button("Start a visit", () => (blocked.get() ? stopped() : equipment())),
     button("Print blank paper sheets", blankSheets, "sec"),

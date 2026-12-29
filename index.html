@@ -6,43 +6,28 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' data: blob:">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Punto de Presión: camera test</title>
-<link rel="icon" href="data:,">
-<style>
-*{box-sizing:border-box}
-body{margin:0;font:18px/1.45 system-ui,sans-serif;background:#f3f6f5;color:#12302c}
-main{max-width:640px;margin:auto;padding:16px}
-h1{font-size:26px;line-height:1.2;margin:8px 0}
-h2{font-size:21px;margin:20px 0 6px}
-button{font:600 19px system-ui,sans-serif;min-height:56px;width:100%;padding:12px;margin:6px 0;border-radius:12px;border:2px solid #0d5c50;background:#0d5c50;color:#fff}
-button.sec{background:transparent;color:#0d5c50}
-button:disabled{opacity:.5}
-button:focus-visible{outline:4px solid #e0a100;outline-offset:2px}
-#stage{position:relative;background:#12302c;border-radius:12px;overflow:hidden}
-video{display:block;width:100%;max-height:58vh;object-fit:contain}
-canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-#message{font-size:26px;font-weight:700;text-align:center;padding:12px;border-radius:12px;margin:10px 0;background:#dfe7e5}
-#message[data-state=good]{background:#bfe8cd}
-#message[data-state=low],#message[data-state=high]{background:#ffdca3}
-#detail{font-size:15px;text-align:center;min-height:22px}
-table{border-collapse:collapse;width:100%;font-size:15px}
-td,th{text-align:left;padding:5px;border-bottom:1px solid #c9d5d2}
-.note{font-size:15px;color:#3c5a55}
-[hidden]{display:none!important}
-</style>
+<meta name="theme-color" content="#08341e">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="brand.css">
 </head>
 <body>
 <main>
 <section id="start">
-  <h1>Camera test</h1>
-  <p>Checks whether this phone can tell an arm supported at heart level from an arm that is too low.</p>
+  <h1 class="caps">Camera test</h1>
+  <p class="lead">Checks whether this phone can tell an arm supported at heart level from an arm that is too low.</p>
+  <figure class="hero">
+    <img src="img/hero.webp" width="1128" height="784" alt="An older adult sits at a table with their back supported. The cuff on their upper arm is level with the heart.">
+    <img class="float" src="img/hero-phone.webp" width="1128" height="784" alt="A phone to their side shows the arm position.">
+    <figcaption>Heart level</figcaption>
+  </figure>
   <h2>Before you start</h2>
-  <ol>
-    <li>Seat the person next to a table, with their back supported.</li>
-    <li>Place the phone <b>to the person’s side</b>, on the side of the arm that rests on the table.</li>
-    <li>Keep the phone upright and still. The shoulder, elbow and hip must be visible.</li>
-    <li>A second person operates the phone.</li>
+  <ol class="steps">
+    <li><span>Seat the person next to a table, with their back supported.</span><img src="img/step-seat.webp" width="192" height="192" alt=""></li>
+    <li><span>Place the phone to the person’s side, on the side of the arm that rests on the table.</span><img src="img/step-phone.webp" width="192" height="192" alt=""></li>
+    <li><span>Keep the phone upright and still. The shoulder, elbow and hip must be visible.</span><img src="img/step-frame.webp" width="192" height="192" alt=""></li>
+    <li><span>A second person operates the phone.</span><img src="img/step-two.webp" width="192" height="192" alt=""></li>
   </ol>
-  <button id="open">Open camera</button>
+  <button id="open" class="cam">Open camera</button>
   <p id="offline" class="note" role="status"></p>
   <p class="note">Video is processed on this phone. It is not saved or sent. This test does not measure blood pressure or give medical advice.</p>
 </section>

@@ -8,7 +8,7 @@ test("sw.js matches the current files (run: node build-sw.mjs)", () => assert.eq
 test("every local file the pages use is saved for offline use", () => {
   const sw = read("sw.js");
   const used = ["index.html", "visit.html", "app.js", "visit.js", "manifest.webmanifest"].flatMap((f) =>
-    [...read(f).matchAll(/(?:src|href)="([^":]+)"|from "\.\/([^"]+)"|"src": "([^"]+)"/g)].map((m) => m[1] || m[2] || m[3]));
+    [...read(f).matchAll(/(?:src|href)="([^":]+)"|from "\.\/([^"]+)"|"?src"?: "([^"]+)"/g)].map((m) => m[1] || m[2] || m[3]));
   assert.ok(used.length > 8);
   for (const f of used) assert.ok(sw.includes(`"${f}"`), `${f} is missing from sw.js`);
 });

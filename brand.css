@@ -1,0 +1,84 @@
+/* Punto de Presión brand: forest, emerald, solar yellow, white. No blur effects, so old phones stay fast. */
+:root{--forest:#08341e;--emerald:#11603c;--sun:#ffc72c;--mint:#a9ecc8;--line:#ffffff2e;--red:#a92e1b;
+  --cam:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffc72c'%3E%3Cpath d='M9 4 7.4 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.4L15 4zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9m0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5'/%3E%3C/svg%3E")}
+*{box-sizing:border-box}
+html{overscroll-behavior:contain;background:var(--forest)}
+body{margin:0;min-height:100vh;font:19px/1.45 Roboto,system-ui,sans-serif;color:#fff;background:radial-gradient(90% 460px at 100% 0,#3f6430,transparent),radial-gradient(90% 620px at 0 60px,#11603c,transparent),var(--forest);background-repeat:no-repeat}
+main{max-width:640px;margin:auto;padding:20px 16px}
+h1{font-size:31px;line-height:1.15;margin:8px 0 10px;outline:none;text-wrap:balance}
+h1.caps{text-transform:uppercase;font-size:clamp(38px,12vw,60px);line-height:1;letter-spacing:-.01em}
+h2{font-size:24px;margin:20px 0 10px}
+p{margin:8px 0}
+.lead{color:#dcefe4}
+.step{display:inline-block;margin:0 0 4px;padding:4px 14px;border-radius:99px;background:var(--sun);color:var(--forest);font-size:16px;font-weight:700}
+.note,#offline{font-size:16px;color:var(--mint)}
+.note{text-align:center}
+
+button{font:700 20px Roboto,system-ui,sans-serif;min-height:62px;width:100%;padding:12px 20px;margin:7px 0;border-radius:32px;border:2px solid var(--sun);background:var(--sun);color:var(--forest)}
+button.sec{background:transparent;color:var(--sun)}
+button:disabled{background:#ffffff1f;border-color:transparent;color:#c3d6cb}
+button:active:not(:disabled){transform:scale(.985)}
+button.cam{position:relative;padding:12px 66px}
+button.cam::after{content:"";position:absolute;right:5px;top:50%;width:48px;height:48px;margin-top:-24px;border-radius:50%;background:var(--emerald) var(--cam) center/28px no-repeat}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #fff;outline-offset:3px}
+
+.hero{position:relative;margin:4px 0 0}
+.hero img{display:block;width:100%;height:auto}
+.hero .float{position:absolute;inset:0;animation:float 5s ease-in-out infinite alternate}
+.hero figcaption{position:absolute;left:2%;bottom:64%;width:min-content;line-height:1.1;font-size:15px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#ffd65c}
+@keyframes float{from{transform:translateY(-4px)}to{transform:translateY(5px)}}
+@media (prefers-reduced-motion:reduce){.hero .float{animation:none}}
+
+.steps{list-style:none;counter-reset:s;margin:0 0 14px;padding:0}
+.steps li{counter-increment:s;display:flex;align-items:center;gap:14px;min-height:84px;margin:10px 0;padding:10px 12px 10px 16px;border-radius:20px;border:1px solid var(--line);background:var(--emerald);font-size:18px;line-height:1.35}
+.steps li::before{content:counter(s);flex:none;width:38px;height:38px;border-radius:50%;background:var(--sun);color:var(--forest);font-weight:700;display:grid;place-items:center}
+.steps li:first-child{background:var(--sun);color:var(--forest);border-color:var(--sun)}
+.steps li:first-child::before{background:var(--forest);color:#fff}
+.steps span{flex:1}
+.steps img{flex:none;width:64px;height:64px}
+
+#stage{position:relative;background:#04200f;border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+video{display:block;width:100%;max-height:58vh;object-fit:contain}
+canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#message{font-size:27px;line-height:1.25;font-weight:700;text-align:center;padding:14px;border-radius:20px;margin:12px 0 8px;background:var(--emerald);border:1px solid var(--line)}
+#message[data-state=good]{background:var(--mint);color:var(--forest)}
+#message[data-state=low],#message[data-state=high]{background:#fff;color:var(--forest)}
+#detail{font-size:17px;text-align:center;min-height:26px;color:#dcefe4}
+#results table{border-collapse:collapse;width:100%;font-size:16px;margin-top:14px}
+#results td,#results th{text-align:left;padding:7px 5px;border-bottom:1px solid var(--line)}
+textarea{border-radius:12px;padding:10px;font-size:15px}
+
+fieldset{border:1px solid var(--line);border-radius:20px;background:var(--emerald);margin:12px 0;padding:16px}
+legend{font-weight:700;padding:0;float:left;width:100%}
+fieldset p{clear:both;margin:0;padding:4px 0 0;font-size:17px;color:#dcefe4}
+.pair{clear:both;display:flex;gap:10px;padding-top:12px}
+.pair label{flex:1;display:flex;align-items:center;justify-content:center;min-height:56px;border:2px solid var(--sun);border-radius:28px;color:var(--sun);font-weight:700;position:relative}
+.pair input{position:absolute;opacity:0;width:100%;height:100%;margin:0}
+.pair label:has(:checked){background:var(--sun);color:var(--forest)}
+fieldset .fix{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:#fff;color:var(--forest)}
+.time{font-size:92px;font-weight:700;text-align:center;line-height:1.1;margin:24px 0;color:var(--sun);font-variant-numeric:tabular-nums}
+.numbers label{display:block;font-weight:700;margin:14px 0}
+.numbers input{display:block;width:100%;font:700 42px Roboto,system-ui,sans-serif;padding:10px 18px;border:2px solid #fff;border-radius:20px;background:#fff;color:var(--forest);margin-top:6px}
+.warn{border-radius:20px;padding:12px 16px;margin:16px 0;background:#fff;color:#5e1a0f;border-left:10px solid var(--red)}
+.error{color:#ffd0c6;font-weight:700;min-height:28px}
+.stop{background:var(--red);color:#fff;border-radius:20px;padding:18px;font-size:25px;line-height:1.2;font-weight:700}
+#demo{margin:0;padding:8px;text-align:center;background:#fff;color:var(--forest);font-size:16px}
+#offline{max-width:640px;margin:auto;padding:0 16px 24px;text-align:center}
+
+.sheet{background:#fff;color:#10291c;border-radius:20px;padding:18px 16px;margin:14px 0}
+.sheet h2{margin-top:0}
+.sheet table{border-collapse:collapse;width:100%}
+.sheet th,.sheet td{text-align:left;padding:9px 6px;border-bottom:1px solid #b9c9c0;vertical-align:top}
+.sheet th{font-size:16px}
+.sheet .big{font-size:26px;font-weight:700;white-space:nowrap}
+.sample{font-weight:700;color:var(--red)}
+[hidden]{display:none!important}
+@media print{
+  html,body{background:#fff;color:#000}
+  body{font-size:14pt}
+  main{max-width:none;padding:0}
+  main>*:not(.sheet),#demo,#offline{display:none!important}
+  .sheet{border-radius:0;padding:0;color:#000}
+  .sheet+.sheet{border-top:1px dashed #000;margin-top:14mm;padding-top:14mm}
+  .sheet .blank td{height:13mm}
+}

@@ -19,6 +19,9 @@ The first visit saves the whole app on the device (about 20 MB). Wait for "Ready
 
 Updates download in the background and start the next time the app is opened. After changing a file, run `node build-sw.mjs`; a test fails if this is forgotten.
 
+## Illustrations
+The 3D pictures are original and modeled in code: see `art/scene.js`. To render them again, install `three` and `playwright` in a separate folder and run `node art/render.mjs <that folder> <output folder>`. The results are cropped and saved as WebP in `img/`.
+
 ## Development
 Nothing to install. On a computer, run `python3 -m http.server` and open `http://localhost:8000`. Tests: `node --test`.
 

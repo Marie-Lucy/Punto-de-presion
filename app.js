@@ -82,10 +82,10 @@ function draw(points, result) {
   // Guide line: below it, the app says "Raise your arm".
   const [sx, sy] = p(shoulder), [hx, hy] = p(hip);
   const y = sy + LIMITS.low * Math.hypot(hx - sx, hy - sy);
-  ctx.strokeStyle = "#ffc233"; ctx.setLineDash([12, 12]);
+  ctx.strokeStyle = "#ffc72c"; ctx.setLineDash([12, 12]);
   ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); ctx.setLineDash([]);
   const [ex, ey] = p(elbow);
-  ctx.fillStyle = "#ffc233"; ctx.beginPath();
+  ctx.fillStyle = "#ffc72c"; ctx.beginPath();
   ctx.arc((sx + ex) / 2, (sy + ey) / 2, ctx.lineWidth * 2, 0, 7); ctx.fill();
 }
 
