@@ -24,15 +24,22 @@ function el(tag, props = {}, ...children) {
 const button = (text, onclick, className = "") => el("button", { type: "button", textContent: text, onclick, className });
 const para = (text, className = "") => el("p", { textContent: text, className });
 
+function progress(step) {
+  const now = Number(step.match(/\d/)[0]);
+  const bar = el("span", { className: "bar" }, [1, 2, 3, 4, 5].map((n) => el("i", { className: n <= now ? "on" : "" })));
+  bar.setAttribute("aria-hidden", "true");
+  return el("div", { className: "step" }, bar, step);
+}
+
 function screen(step, title, ...content) {
   clearInterval(timer);
   lock?.release().catch(() => {}); lock = null;
   const h1 = el("h1", { textContent: title, tabIndex: -1 });
-  app.replaceChildren(...(step ? [para(step, "step")] : []), h1, ...content.flat().filter((c) => c !== null));
+  app.replaceChildren(...(step ? [progress(step)] : []), h1, ...content.flat().filter((c) => c !== null));
   scrollTo(0, 0);
   h1.focus({ preventScroll: true });
 }
-const cancel = () => button("End visit and clear", start, "sec");
+const cancel = () => button("End visit and clear", start, "plain");
 
 function questions(items, answers, hint, onChange) {
   return items.map((item) => {
@@ -61,8 +68,8 @@ function countdown(total, box, done) {
 function start() {
   visit = { equipment: {}, readings: [] };
   const warning = el("div", { className: "warn" },
-    para("Chest pain, shortness of breath, back pain, numbness, weakness, a change in vision or trouble speaking?"),
-    el("p", {}, el("strong", { textContent: "Do not wait for a reading. Call 911 or your local emergency number now." })));
+    el("h2", { textContent: "Do not wait for a reading" }),
+    para("Call 911 or your local emergency number now if there is chest pain, shortness of breath, back pain, numbness, weakness, a change in vision or trouble speaking."));
   const hero = el("figure", { className: "hero" },
     el("img", { src: "img/hero.webp", width: 1128, height: 784, alt: "An older adult sits at a table with their back supported. The cuff on their upper arm is level with the heart." }),
     el("img", { className: "float", src: "img/hero-phone.webp", width: 1128, height: 784, alt: "A phone to their side shows the arm position." }),
@@ -96,7 +103,7 @@ function equipment() {
 function wrongCuff() {
   screen("", "Stop here", el("div", { className: "stop", textContent: "This cuff does not fit" }),
     para("A cuff of the wrong size gives a wrong reading. Use a cuff made for this monitor that fits the arm, or ask a health worker where else to measure."),
-    button("I have a cuff that fits: check again", equipment), button("Back to start", start, "sec"));
+    button("I have a cuff that fits: check again", equipment), button("Back to start", start, "plain"));
 }
 
 function stopped() {
@@ -108,7 +115,7 @@ function stopped() {
   screen("", "Stop here", el("div", { className: "stop", textContent: "DO NOT USE this monitor" }),
     el("ul", {}, b.problems.map((p) => el("li", { textContent: text[p] }))),
     para(`Marked on ${new Date(b.on).toLocaleDateString("en-US", { dateStyle: "medium" })}. Put a “Do not use” note on it and tell the person in charge. Ask a health worker where else to measure.`),
-    button("The problem is fixed: check again", equipment), button("Back to start", start, "sec"));
+    button("The problem is fixed: check again", equipment), button("Back to start", start, "plain"));
 }
 
 function rest() {
@@ -192,7 +199,7 @@ function blankSheets() {
     para("Equipment check:  ☐ passed     Rested 5 minutes:  ☐ yes"),
     para("Take this sheet to your next clinic visit. It is not a diagnosis. Do not change your medicine because of it."));
   screen("", "Blank paper sheets", para("Print these where there is a printer and leave them at the shared point. Fill them in by hand."),
-    button("Print", () => print()), button("Back to start", start, "sec"), one(), one());
+    button("Print", () => print()), button("Back to start", start, "plain"), one(), one());
 }
 
 start();

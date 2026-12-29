@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Blocks every external connection, including MediaPipe usage logs. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' data: blob:">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Punto de Presión: camera test</title>
 <meta name="theme-color" content="#08341e">
 <link rel="icon" href="icons/icon-192.png">
@@ -38,7 +38,7 @@
   <button id="begin" disabled>Start the 20 trials</button>
   <button id="ready" hidden>The person is in position</button>
   <button id="switch" class="sec">Switch camera</button>
-  <button id="cancel" class="sec" hidden>Cancel the test</button>
+  <button id="cancel" class="plain" hidden>Cancel the test</button>
 </section>
 <section id="results" hidden>
   <h1 id="title"></h1>
