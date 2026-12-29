@@ -4,7 +4,7 @@
 // Browsers without this feature, such as Safari, show frosted glass from brand.css.
 const SVG = "http://www.w3.org/2000/svg";
 const chromium = !!navigator.userAgentData?.brands?.some((b) => b.brand === "Chromium");
-const calm = matchMedia("(prefers-reduced-transparency: reduce)").matches || matchMedia("(prefers-contrast: more)").matches;
+const calm = document.documentElement.classList.contains("bright") || matchMedia("(prefers-reduced-transparency: reduce)").matches || matchMedia("(prefers-contrast: more)").matches;
 const slow = (navigator.deviceMemory && navigator.deviceMemory <= 2) || navigator.hardwareConcurrency <= 2;
 const EDGE = 26;      // how far the bend reaches into the panel, in pixels
 const STRENGTH = 60;  // largest shift, in pixels

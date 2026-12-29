@@ -140,12 +140,13 @@ export function hero() {
 export function icon(kind) {
   const { r, scene } = setup(480, 480), g = new THREE.Group(); scene.add(g);
   const cam = new THREE.PerspectiveCamera(20, 1, 0.1, 30);
-  if (kind === "seat") { chair(g); person(g, { cuff: false }); cam.position.set(2.2, 1.5, 4.2); cam.lookAt(0.13, 0.76, 0); }
+  if (kind === "seat") { chair(g); person(g, { cuff: false }); cam.fov = 13; cam.position.set(-1.9, 1.5, 4.4); cam.lookAt(-0.02, 0.9, 0); cam.updateProjectionMatrix(); }
   if (kind === "phone") { const h = new THREE.Group(); chair(h); table(h); person(h); scene.add(h); const t = phoneView(r, scene); scene.remove(h); phone(g, t); g.rotation.set(0, -0.35, -0.1); cam.position.set(0, 0, 3.05); cam.lookAt(0, 0, 0); }
   if (kind === "frame") {
     chair(g); person(g);
-    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { box(g, 0.24, 0.05, 0.05, M.sun, 0.15 + sx * 0.5, 0.75 + sy * 0.82, 0.3); box(g, 0.05, 0.24, 0.05, M.sun, 0.15 + sx * 0.6, 0.75 + sy * 0.72, 0.3); }
-    cam.position.set(1.1, 1.0, 5.6); cam.lookAt(0.16, 0.75, 0.1);
+    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { box(g, 0.14, 0.03, 0.03, M.sun, 0.1 + sx * 0.27, 0.8 + sy * 0.37, 0.4); box(g, 0.03, 0.14, 0.03, M.sun, 0.1 + sx * 0.325, 0.8 + sy * 0.315, 0.4); }
+    for (const p of [SHOULDER, ELBOW, [0, 0.57, 0.17]]) { const d = add(g, new THREE.SphereGeometry(0.032, 24, 16), glow(1, "#ffc72c"), p[0], p[1], p[2] + 0.09); d.castShadow = false; }
+    cam.fov = 12; cam.position.set(0.5, 0.9, 4.6); cam.lookAt(0.1, 0.8, 0.2); cam.updateProjectionMatrix();
   }
   if (kind === "two") {
     const bust = (x, z, turn, shirt, hair, bun, skin) => { const b = new THREE.Group(); head(b, [0, 0.36, 0], hair, skin, bun);
@@ -163,10 +164,10 @@ export function landscape(w, h) {
   scene.environmentIntensity = 0.3;
   scene.traverse((o) => { if (o.isDirectionalLight) o.intensity *= 0.55; });
   const sky = Object.assign(document.createElement("canvas"), { width: 8, height: 512 }), x = sky.getContext("2d"), g = x.createLinearGradient(0, 0, 0, 512);
-  for (const [t, c] of [[0, "#07331d"], [0.2, "#0c4a2b"], [0.36, "#1f7a4c"], [0.46, "#86b765"], [0.52, "#f0c65a"]]) g.addColorStop(t, c);
+  for (const [t, c] of [[0, "#07331d"], [0.2, "#0c4a2b"], [0.36, "#1f7a4c"], [0.46, "#86b765"], [0.52, "#d9c07a"]]) g.addColorStop(t, c);
   x.fillStyle = g; x.fillRect(0, 0, 8, 512);
   scene.background = new THREE.CanvasTexture(sky); scene.background.colorSpace = THREE.SRGBColorSpace;
-  const sun = new THREE.Mesh(new THREE.SphereGeometry(1.5, 48, 32), new THREE.MeshBasicMaterial({ color: "#ffd24a", toneMapped: false })); sun.position.set(tall ? 2.6 : 7, 3.5, -26); scene.add(sun);
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(1.5, 48, 32), new THREE.MeshBasicMaterial({ color: "#efd48c", toneMapped: false })); sun.position.set(tall ? 2.6 : 7, 3.5, -26); scene.add(sun);
   for (const [s, o] of [[2.1, 0.16], [3.0, 0.1], [4.2, 0.06]]) { const a = new THREE.Mesh(new THREE.CircleGeometry(s, 64), glow(o, "#ffdf7a")); a.position.copy(sun.position); a.position.z -= 2; scene.add(a); }
   const key = new THREE.DirectionalLight("#ffe2a0", 1.9); key.position.set(9, 7, -7); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.002; key.shadow.normalBias = 0.05; key.shadow.radius = 8;
   Object.assign(key.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, far: 60 }); scene.add(key);
@@ -182,12 +183,57 @@ export function landscape(w, h) {
   for (const [L, px, s, c] of [[1, -2.3, 1.3, "#3c9a5f"], [1, 4.6, 1.2, "#3c9a5f"], [2, -3.6, 1.2, "#2f8a52"], [2, -2.7, 0.85, "#3f9f62"], [2, 1.7, 1.0, "#3f9f62"], [3, 2.1, 1.0, "#2b8450"], [3, -1.9, 0.8, "#2b8450"], [2, 7.2, 1.3, "#2f8a52"], [1, 9.4, 1.4, "#3c9a5f"], [2, -8.2, 1.4, "#3f9f62"], [1, -9.7, 1.3, "#3c9a5f"], [3, 5.6, 1.1, "#2b8450"], [3, -6.2, 1.2, "#2f8a52"]]) tree(L, px, s, c);
   // The nearest house, small and far away.
   const H = new THREE.Group(); box(H, 0.9, 0.55, 0.7, mat("#f3ead6"), 0, 0.27, 0, 0.03);
-  const roof = add(H, new THREE.CylinderGeometry(0.001, 0.78, 0.45, 4), mat("#ffc72c"), 0, 0.76, 0); roof.rotation.y = Math.PI / 4;
+  const roof = add(H, new THREE.CylinderGeometry(0.001, 0.78, 0.45, 4), mat("#c98f58"), 0, 0.76, 0); roof.rotation.y = Math.PI / 4;
   box(H, 0.17, 0.33, 0.03, mat("#11603c"), -0.18, 0.17, 0.36, 0.01); box(H, 0.18, 0.17, 0.03, new THREE.MeshBasicMaterial({ color: "#ffe28a" }), 0.19, 0.3, 0.36, 0.01);
   const [hl, hx] = tall ? [3, 0.75] : [2, -0.2]; H.position.set(hx, top(layers[hl], hx) - 0.08, layers[hl][0] + 1); H.rotation.y = 0.35; scene.add(H);
   for (const [px, py, z, s] of [[-3, 7.2, -24, 1.1], [4.2, 9.4, -25, 0.9], [-9, 6.6, -24, 1.2], [11, 8.2, -25, 1.3]]) {
     const c = mesh(blend(0.35, ball([0, 0, 0], 0.62), ball([0.75, -0.12, 0], 0.46), ball([-0.75, -0.14, 0], 0.42), ball([0.32, 0.3, 0], 0.42)), [-1.4, -0.9, -0.9], [1.5, 0.95, 0.9], mat("#7fc39a", { roughness: 0.9, clearcoat: 0, transparent: true, opacity: 0.55 }), 0.06);
     c.castShadow = false; c.position.set(px, py, z); c.scale.set(s, s * 0.62, s); scene.add(c); }
   const cam = new THREE.PerspectiveCamera(tall ? 44 : 34, w / h, 0.1, 80); cam.position.set(0, 2.3, 7); cam.lookAt(0, tall ? 0.9 : 1.6, -10);
+  return shot(r, scene, cam);
+}
+
+// One picture per question in the guided visit.
+function monitor(g, message) {
+  box(g, 1.1, 0.62, 0.3, M.white, 0, 0, 0, 0.11);
+  const c = Object.assign(document.createElement("canvas"), { width: 640, height: 400 }), x = c.getContext("2d");
+  x.fillStyle = "#cfe8d8"; x.fillRect(0, 0, 640, 400); x.fillStyle = "#08341e"; x.font = "700 52px sans-serif";
+  if (message === "on") {
+    x.fillText("SYS", 40, 110); x.fillText("DIA", 40, 230); x.font = "700 96px sans-serif"; x.fillText("– – –", 190, 124); x.fillText("– – –", 190, 246);
+    x.lineWidth = 9; x.strokeStyle = "#08341e"; x.strokeRect(428, 300, 140, 66); x.fillRect(570, 318, 14, 30); for (const q of [0, 1, 2]) x.fillRect(441 + q * 41, 313, 32, 40);
+  } else { x.font = "700 96px sans-serif"; x.fillText("– – –", 190, 160); x.fillText("– – –", 190, 300); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  box(g, 0.66, 0.43, 0.02, M.frame, -0.14, 0.02, 0.15, 0.01);
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.375), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); s.position.set(-0.14, 0.02, 0.1615); g.add(s);
+  const b = add(g, new THREE.CylinderGeometry(0.085, 0.085, 0.05, 40), M.sun, 0.37, 0.07, 0.155); b.rotation.x = Math.PI / 2;
+  const b2 = add(g, new THREE.CylinderGeometry(0.045, 0.045, 0.04, 40), M.shirt, 0.37, -0.12, 0.155); b2.rotation.x = Math.PI / 2;
+}
+const band = (g, x, y, z) => { const o = new THREE.Group(); o.position.set(x, y, z);
+  add(o, new THREE.LatheGeometry([[0.27, -0.24], [0.33, -0.24], [0.36, -0.2], [0.37, 0], [0.36, 0.2], [0.33, 0.24], [0.27, 0.24], [0.26, 0], [0.27, -0.24]].map((p) => new THREE.Vector2(...p)), 64), M.cuff, 0, 0, 0);
+  add(o, new THREE.CylinderGeometry(0.373, 0.373, 0.05, 64, 1, true), M.sun, 0, 0, 0); g.add(o); return o; };
+const tube = (g, ...ps) => add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ps.map((p) => new THREE.Vector3(...p))), 80, 0.028, 12), M.frame, 0, 0, 0);
+
+export function question(kind) {
+  const { r, scene } = setup(1080, 720), g = new THREE.Group(); scene.add(g);
+  const cam = new THREE.PerspectiveCamera(20, 1.5, 0.1, 30), look = (p, t) => { cam.position.set(...p); cam.lookAt(...t); };
+  const beam = (a, b, z) => { for (const [q, o] of [[0.004, 1], [0.011, 0.3], [0.022, 0.1]]) { const v = new THREE.Vector3(b[0] - a[0], b[1] - a[1], 0), m = new THREE.Mesh(new THREE.CylinderGeometry(q, q, v.length(), 12), glow(o)); m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()); g.add(m); } };
+  const ground = (y) => { floor(scene).position.y = y; };
+  if (["battery", "damage", "checked"].includes(kind)) {
+    const key = scene.children.find((o) => o.isDirectionalLight && o.castShadow); key.position.set(1.4, 3, 3); key.target.position.set(0, 0, 0);
+    const m = new THREE.Group(); g.add(m); ground(-0.32); monitor(m, kind === "battery" ? "on" : "");
+    if (kind === "battery") { m.rotation.y = -0.22; look([0.3, 0.75, 4.5], [0, -0.02, 0]); }
+    if (kind === "damage") { m.position.x = 0.5; m.rotation.y = -0.25; const b = band(g, -0.72, -0.06, 0.1); b.rotation.z = 0.12; tube(g, [-0.36, -0.12, 0.25], [-0.2, -0.27, 0.5], [0.05, -0.28, 0.55], [0.1, -0.2, 0.3], [0.02, -0.08, 0.1]); look([0.3, 1.1, 5.4], [-0.08, -0.03, 0]); }
+    if (kind === "checked") { m.position.x = -0.36; m.rotation.y = 0.2;
+      const c = new THREE.Group(); box(c, 0.66, 0.68, 0.09, M.white, 0, 0, 0, 0.04); box(c, 0.66, 0.17, 0.1, M.shirt, 0, 0.27, 0.002, 0.04);
+      for (const q of [-0.17, 0.17]) add(c, new THREE.CylinderGeometry(0.022, 0.022, 0.15, 16), M.frame, q, 0.36, 0.03);
+      c.add(mesh(blend(0.02, limb([-0.15, -0.07, 0.07], [-0.04, -0.19, 0.07], 0.038), limb([-0.04, -0.19, 0.07], [0.17, 0.08, 0.07], 0.038)), [-0.25, -0.28, 0], [0.27, 0.18, 0.14], M.sun, 0.01));
+      c.position.set(0.68, 0.03, 0.12); c.rotation.y = -0.3; g.add(c); look([0.1, 0.8, 5.2], [0.12, 0.02, 0]); }
+  } else {
+    chair(g); if (kind === "arm" || kind === "cuff") table(g); person(g); ground(0);
+    if (kind === "cuff") look([1.0, 1.3, 2.5], [0.13, 0.9, 0.12]);
+    if (kind === "arm") { beam([-0.42, HEART], [0.95, HEART], 0.3); look([0.9, 1.25, 3.5], [0.26, 0.93, 0.05]); }
+    if (kind === "back") { beam([-0.165, 0.5], [-0.15, 1.16], 0.26); look([-1.0, 1.15, 3.4], [0.02, 0.84, 0]); }
+    if (kind === "legs") { beam([0.2, 0.012], [0.72, 0.012], 0.24); look([1.5, 0.85, 3.2], [0.26, 0.31, 0]); }
+  }
   return shot(r, scene, cam);
 }

@@ -1,11 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { EQUIPMENT, POSITION, allAnswered, failed, secondsLeft, clock, checkNumbers, makeReading } from "./flow.js";
+import { EQUIPMENT, POSITION, failed, secondsLeft, clock, checkNumbers, makeReading } from "./flow.js";
 
-test("every equipment question must be answered, and one No fails the check", () => {
+test("one No fails the equipment check", () => {
   const ok = Object.fromEntries(EQUIPMENT.map((e) => [e.id, true]));
-  assert.equal(allAnswered(EQUIPMENT, { cuff: true }), false);
-  assert.equal(allAnswered(EQUIPMENT, ok), true);
+  assert.deepEqual(failed(EQUIPMENT, ok), []);
   assert.deepEqual(failed(EQUIPMENT, { ...ok, battery: false }).map((e) => e.id), ["battery"]);
 });
 test("timers count from the clock and stop at zero", () => {

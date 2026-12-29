@@ -1,11 +1,14 @@
-# Punto de Presión: camera test
+# Punto de Presión
 
-A technical test of whether a phone can tell an arm supported at heart level from an arm that is too low. It does not measure blood pressure and is not a medical validation.
+A guide that helps rural neighbors measure blood pressure correctly at a shared point, without internet. Open it at https://marie-lucy.github.io/Punto-de-presion/, or try the [demo](https://marie-lucy.github.io/Punto-de-presion/?demo=1) without a monitor.
+
+## Camera test
+`camera.html` is a technical test of whether a phone can tell an arm supported at heart level from an arm that is too low. It does not measure blood pressure and is not a medical validation.
 
 ## How to run the test
 1. Seat a consenting adult next to a table, with their back supported.
 2. Place the phone to their side, upright and still, with the shoulder, elbow and hip visible.
-3. Open the page over HTTPS, tap **Open camera**, then **Start the 20 trials**.
+3. Open `camera.html` over HTTPS, tap **Open camera**, then **Start the 20 trials**.
 4. A second person confirms each position. Scores appear only at the end.
 5. Tap **Copy results**.
 
@@ -35,11 +38,11 @@ Video is processed on the device; it is not saved or sent. MediaPipe tries to se
 MediaPipe Tasks Vision 1.5.0 and the Pose Landmarker lite model, by Google (Apache 2.0, see `vendor/LICENSE`). All files are served from this project.
 
 ## Guided visit (in progress)
-`visit.html` guides one full visit: equipment check, five-minute rest, two readings at least one minute apart, and a sheet for the clinic. Open `visit.html?demo=1` to try it without a monitor; timers last five seconds and the sheet is marked as sample data.
+The home page guides one full visit: equipment check, five-minute rest, two readings at least one minute apart, and a sheet for the clinic. Open `?demo=1` to try it without a monitor; timers last five seconds and the sheet is marked as sample data.
 
 - Position is confirmed by the helper for now. The camera check will be connected after it is tested with real people.
 - It never labels a reading as high or low. A bad position only marks the reading "Repeat"; the number is never changed.
-- Readings stay in memory and are cleared when the visit ends. The device stores only whether the monitor is marked "Do not use", with the date and reason.
+- Readings stay in memory and are cleared when the visit ends. The device stores only whether the monitor is marked "Do not use", with the date and reason, and the bright light setting.
 - The safety warning is based on American Heart Association guidance and still needs review by a health professional.
 
 Sources: [AHA, when to call 911](https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings/when-to-call-911-for-high-blood-pressure) and [CDC, measuring your blood pressure](https://www.cdc.gov/high-blood-pressure/measure/index.html).

@@ -3,7 +3,7 @@
   "short_name": "Punto de Presión",
   "description": "A guide to measuring blood pressure correctly at a shared community point.",
   "lang": "en",
-  "start_url": "visit.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#08341e",

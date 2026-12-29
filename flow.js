@@ -3,10 +3,10 @@ export const REST_SECONDS = 5 * 60;
 export const GAP_SECONDS = 60;
 
 export const EQUIPMENT = [
-  { id: "cuff", ask: "Does the cuff fit?", help: "Wrap it on the bare upper arm. The size marks on the cuff show whether it fits." },
-  { id: "battery", ask: "Does the monitor turn on with no low-battery sign?", help: "Turn it on and look at the screen." },
-  { id: "damage", ask: "Are the cuff, tube and screen free of damage?", help: "Look for cracks, leaks, loose parts or missing numbers." },
-  { id: "checked", ask: "Is the monitor’s accuracy check up to date?", help: "Look for the date on its label or in the log. If nobody knows, answer No." },
+  { id: "cuff", ask: "Does the cuff fit?", help: "Wrap it on the bare upper arm. The marks on the cuff show the right size.", alt: "A cuff wrapped around the middle of the upper arm." },
+  { id: "battery", ask: "Does the monitor turn on with enough battery?", help: "Look for a low-battery sign on the screen.", alt: "A monitor turned on, with a full battery sign." },
+  { id: "damage", ask: "Is everything in good shape?", help: "Look at the cuff, tube and screen: no cracks, leaks or loose parts.", alt: "The cuff, tube and monitor side by side." },
+  { id: "checked", ask: "Is the monitor’s last check still valid?", help: "Look for the date on its label. If nobody knows, answer No.", alt: "A monitor next to a calendar with a check mark." },
 ];
 export const PREPARE = [
   "Use the toilet if you need to.",
@@ -14,12 +14,11 @@ export const PREPARE = [
   "Take clothing off the upper arm where the cuff goes.",
 ];
 export const POSITION = [
-  { id: "arm", ask: "Is the arm resting on the table, with the cuff at chest height?", fix: "Raise the arm with a folded towel or book until the cuff is at chest height." },
-  { id: "back", ask: "Is the back resting against the chair?", fix: "Sit all the way back in the chair." },
-  { id: "legs", ask: "Are the legs uncrossed, with both feet flat on the floor?", fix: "Uncross the legs. Put a box under the feet if they do not reach the floor." },
+  { id: "arm", ask: "Is the arm on the table, with the cuff at chest height?", alt: "An arm resting on a table. A line shows the cuff level with the heart.", fix: "Raise the arm with a folded towel or book until the cuff is at chest height." },
+  { id: "back", ask: "Is the back against the chair?", alt: "A person sitting with their back against the chair.", fix: "Sit all the way back in the chair." },
+  { id: "legs", ask: "Are both feet flat, with legs uncrossed?", alt: "Two feet flat on the floor, side by side.", fix: "Uncross the legs. Put a box under the feet if they do not reach the floor." },
 ];
 
-export const allAnswered = (items, answers) => items.every((i) => typeof answers[i.id] === "boolean");
 export const failed = (items, answers) => items.filter((i) => answers[i.id] === false);
 export const secondsLeft = (startedAt, seconds, now) => Math.max(0, Math.ceil(seconds - (now - startedAt) / 1000));
 export const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;

@@ -3,7 +3,7 @@ const box = document.getElementById("offline");
 const say = (text) => { box.textContent = text; };
 
 async function saved() {
-  const files = ["visit.html", "index.html", "vendor/pose_landmarker_lite.task", "vendor/wasm/vision_wasm_internal.wasm"];
+  const files = ["index.html", "camera.html", "vendor/pose_landmarker_lite.task", "vendor/wasm/vision_wasm_internal.wasm"];
   return (await Promise.all(files.map((f) => caches.match(f)))).every(Boolean);
 }
 

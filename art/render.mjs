@@ -22,4 +22,5 @@ if (!only || only === "hero") {
 }
 if (!only || only === "icons") for (const k of ["seat", "phone", "frame", "two"]) save(`step-${k}`, await p.evaluate(async (n) => (await import("/scene.js")).icon(n), k));
 if (!only || only === "land") for (const [n, w, h] of [["land-tall", 900, 1950], ["land-wide", 1920, 1200]]) save(n, await p.evaluate(async ([w, h]) => (await import("/scene.js")).landscape(w, h), [w, h]));
+if (!only || only === "ask") for (const k of ["cuff", "battery", "damage", "checked", "arm", "back", "legs"]) save(`ask-${k}`, await p.evaluate(async (n) => (await import("/scene.js")).question(n), k));
 await b.close(); server.close();
