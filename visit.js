@@ -4,6 +4,7 @@ import {
   simulateArmError, updatePointStats,
 } from "./flow.js";
 import { COPY, detectLang, saveLang, localeFor } from "./i18n.js";
+import { GUIDE } from "./guide.js";
 import { qrSvg } from "./qr.js";
 import { say, hush } from "./voice.js";
 
@@ -129,7 +130,7 @@ function renderHeader() {
     className: `chip-btn demo-chip${demo ? " active" : ""}`,
     onclick: () => { demo = !demo; renderHeader(); currentRerender?.(); },
   }, el("span", { className: "hide-xs", textContent: demo ? c.demoOn : c.demoOff }),
-     el("span", { className: "only-xs", textContent: demo ? "Demo ✓" : "Demo" }));
+     el("span", { className: "only-xs", textContent: "Demo" }));
   demoBtn.setAttribute("aria-label", demo ? c.demoOn : c.demoOff);
 
   const voiceIcon = isMuted
@@ -416,6 +417,69 @@ function evidencePanel() {
         para(item.body)))));
 }
 
+// 100% Offline Educational Health Guide (errors, SYS/DIA, AHA reference ranges, myths, playbook)
+function offlineGuidePanel() {
+  const g = GUIDE[lang];
+
+  const errorCards = el("div", { className: "guide-errors" },
+    g.errors.map((item) => el("details", { className: "guide-err-card" },
+      el("summary", {},
+        el("span", { className: "guide-err-name", textContent: item.factor }),
+        el("span", { className: "guide-err-badge", textContent: item.impact })),
+      para(item.tip, "guide-err-tip"))));
+
+  const understandCards = el("div", { className: "guide-duo" },
+    el("div", { className: "guide-mini coral" }, el("h3", { textContent: g.sysTitle }), para(g.sysBody, "small")),
+    el("div", { className: "guide-mini sage" }, el("h3", { textContent: g.diaTitle }), para(g.diaBody, "small")),
+    el("div", { className: "guide-mini ai" }, el("h3", { textContent: g.twoTitle }), para(g.twoBody, "small")));
+
+  const rangesList = el("div", { className: "range-list" },
+    g.ranges.map((r) => el("div", { className: `range-row ${r.tone}` },
+      el("div", { className: "range-top" },
+        el("strong", { textContent: r.label }),
+        el("span", { className: "range-pill", textContent: `${r.range} mmHg` })),
+      para(r.action, "small"))));
+
+  const mythList = el("div", { className: "myth-list" },
+    g.myths.map((m, idx) => el("details", { className: "myth-item", open: idx === 0 },
+      el("summary", { textContent: m.myth }),
+      para(m.fact, "myth-fact"))));
+
+  const playbookGrid = el("div", { className: "playbook-grid" },
+    g.playbook.map((p) => el("div", { className: "playbook-card" },
+      el("h3", { textContent: p.step }),
+      para(p.desc, "small"))));
+
+  return el("div", { className: "guide-wrap" },
+    el("h2", { textContent: g.title }),
+    para(g.subtitle, "small"),
+
+    el("section", { className: "guide-section" },
+      el("h3", { className: "guide-h", textContent: g.secErrors }),
+      para(g.secErrorsSub, "small"),
+      errorCards),
+
+    el("section", { className: "guide-section" },
+      el("h3", { className: "guide-h", textContent: g.secUnderstand }),
+      understandCards),
+
+    el("section", { className: "guide-section" },
+      el("h3", { className: "guide-h", textContent: g.secRanges }),
+      para(g.rangesNote, "small"),
+      rangesList),
+
+    el("section", { className: "guide-section" },
+      el("h3", { className: "guide-h", textContent: g.secMyths }),
+      mythList),
+
+    el("section", { className: "guide-section" },
+      el("h3", { className: "guide-h", textContent: g.secPlaybook }),
+      para(g.playbookSub, "small"),
+      playbookGrid),
+
+    para(g.disclaimer, "small guide-disclaimer"));
+}
+
 function start() {
   visit = { equipment: {}, readings: [], usedCamera: false };
   const h = t().home;
@@ -455,15 +519,17 @@ function start() {
   const tabContent = el("div", {});
   const tabDefs = [
     ["simulator", h.tabSimulator],
+    ["guide", GUIDE[lang].tabLabel],
     ["hub", h.tabHub],
     ["evidence", h.tabEvidence],
   ];
-  const tabBar = el("div", { className: "seg-tabs" },
+  const tabBar = el("div", { className: "seg-tabs four-tabs" },
     tabDefs.map(([id, label]) => button(label, () => { activeHomeTab = id; drawTab(); })));
 
   function drawTab() {
     [...tabBar.children].forEach((b, i) => b.setAttribute("aria-pressed", String(tabDefs[i][0] === activeHomeTab)));
     if (activeHomeTab === "simulator") tabContent.replaceChildren(armsSimulator());
+    else if (activeHomeTab === "guide") tabContent.replaceChildren(offlineGuidePanel());
     else if (activeHomeTab === "hub") tabContent.replaceChildren(communityHub());
     else tabContent.replaceChildren(evidencePanel());
   }

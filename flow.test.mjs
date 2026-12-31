@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { EQUIPMENT, POSITION, failed, secondsLeft, clock, checkNumbers, makeReading, simulateArmError, updatePointStats } from "./flow.js";
+import { GUIDE } from "./guide.js";
 
 test("one No fails the equipment check", () => {
   const ok = Object.fromEntries(EQUIPMENT.map((e) => [e.id, true]));
@@ -51,4 +52,16 @@ test("community point stats aggregate anonymously and ignore demo runs", () => {
   assert.equal(s1.cameraChecks, 1);
   const sDemo = updatePointStats(s1, { readings, usedCamera: true, demo: true });
   assert.equal(sDemo.visits, 1);
+});
+test("offline educational guide is complete in ES/EN and medically safe", () => {
+  for (const lang of ["es", "en"]) {
+    const g = GUIDE[lang];
+    assert.equal(g.errors.length, 7);
+    assert.equal(g.ranges.length, 5);
+    assert.equal(g.myths.length, 4);
+    assert.equal(g.playbook.length, 4);
+    const fullText = JSON.stringify(g).toLowerCase();
+    assert.ok(fullText.includes("911"), `${lang} guide must mention 911`);
+    assert.ok(!/\b\d+\s?(mg|ml)\b/.test(fullText), `${lang} guide must never recommend drug doses`);
+  }
 });

@@ -1,0 +1,126 @@
+// 100% offline bilingual educational library for Punto de Presión.
+// Grounded in AHA, CDC, WHO, and ARMS Trial (JAMA Internal Medicine 2024).
+// Educational reference only: never diagnoses or advises stopping prescribed medicine.
+
+export const GUIDE = {
+  es: {
+    tabLabel: "Guía offline",
+    title: "Guía comunitaria sin internet",
+    subtitle: "Todo lo que necesitas saber para entender la presión arterial, evitar lecturas falsas y compartir un tensiómetro de forma segura. Funciona incluso en modo avión.",
+    secErrors: "7 errores comunes que inflan la lectura",
+    secErrorsSub: "Toca cada tarjeta para ver cuánto puede distorsionar la presión sistólica una técnica incorrecta (fuentes: AHA, CDC y ensayo ARMS JAMA 2024).",
+    errors: [
+      { factor: "Vejiga llena", impact: "+10 a +15 mmHg", tip: "Ir al baño antes de los 5 minutos de reposo evita una subida artificial inmediata." },
+      { factor: "Hablar o responder preguntas", impact: "+10 mmHg", tip: "Mantén silencio total mientras el brazalete se infla y desinfla." },
+      { factor: "Brazalete sobre ropa gruesa", impact: "+5 a +50 mmHg", tip: "Coloca siempre el brazalete directamente sobre la piel del brazo descubierto." },
+      { factor: "Brazo colgando al costado", impact: "+6.5 mmHg", tip: "Apoya el brazo sobre la mesa con el brazalete alineado a la altura del corazón." },
+      { factor: "Espalda o pies sin apoyo", impact: "+6.5 mmHg", tip: "Siéntate bien contra el respaldo y apoya ambos pies planos en el suelo o una caja." },
+      { factor: "Brazo apoyado en el regazo", impact: "+3.9 mmHg", tip: "Sube el antebrazo a una mesa o usa una toalla doblada para llegar al nivel del pecho." },
+      { factor: "Piernas cruzadas", impact: "+2 a +8 mmHg", tip: "Mantén ambas piernas descruzadas y relajadas durante toda la medición." },
+    ],
+    secUnderstand: "¿Qué significan los dos números (SYS y DIA)?",
+    sysTitle: "SYS · Sistólica (número de arriba)",
+    sysBody: "Mide la presión en las arterias justo cuando el corazón late y bombea sangre al cuerpo.",
+    diaTitle: "DIA · Diastólica (número de abajo)",
+    diaBody: "Mide la presión en las arterias cuando el corazón descansa brevemente entre un latido y el siguiente.",
+    twoTitle: "¿Por qué tomar 2 lecturas separadas por 1 minuto?",
+    twoBody: "La primera toma suele salir ligeramente más alta por nervios o actividad reciente. Dos lecturas con postura verificada dan al médico una imagen mucho más fiel.",
+    secRanges: "Rangos de referencia educativa (AHA)",
+    rangesNote: "Solo referencia informativa para conversar en consulta. Una sola medición nunca es un diagnóstico.",
+    ranges: [
+      { label: "Normal", range: "< 120 y < 80", tone: "ok", action: "Mantén hábitos saludables y controles periódicos." },
+      { label: "Elevada", range: "120–129 y < 80", tone: "warn", action: "Lleva tu registro a tu próximo control preventivo." },
+      { label: "Hipertensión etapa 1", range: "130–139 o 80–89", tone: "warn", action: "Agenda evaluación médica; lleva tus hojas de varias visitas." },
+      { label: "Hipertensión etapa 2", range: "≥ 140 o ≥ 90", tone: "danger", action: "Consulta pronto con un profesional de salud. No te automediques." },
+      { label: "Crisis (> 180 / > 120)", range: "> 180 y/o > 120", tone: "danger", action: "Si hay dolor de pecho, falta de aire, debilidad o cambios visuales, llama al 911 de inmediato." },
+    ],
+    secMyths: "Mitos frecuentes vs. realidad",
+    myths: [
+      {
+        myth: "“Si no me duele la cabeza ni me siento mal, mi presión está bien.”",
+        fact: "Realidad: La hipertensión casi nunca produce síntomas (“el asesino silencioso”). La única forma segura de saberlo es medirla correctamente.",
+      },
+      {
+        myth: "“Hoy salió normal, así que ya puedo dejar de tomar mi pastilla.”",
+        fact: "Realidad: Si tu presión salió controlada es precisamente porque el tratamiento está funcionando. Nunca suspendas ni cambies tu medicación sin consultar a tu médico.",
+      },
+      {
+        myth: "“Cualquier talla de brazalete sirve para cualquier brazo.”",
+        fact: "Realidad: Un brazalete demasiado pequeño puede inflar artificialmente la lectura; uno muy grande puede subestimarla. Verifica siempre las marcas de rango.",
+      },
+      {
+        myth: "“Si me medí mal, puedo restarle 6 mmHg a mano y listo.”",
+        fact: "Realidad: Los promedios del estudio ARMS (JAMA 2024) varían mucho de persona a persona. Nunca modifiques un número: corrige la postura y repite la lectura.",
+      },
+    ],
+    secPlaybook: "Cómo montar un Punto Comunitario (sin internet)",
+    playbookSub: "Guía práctica de 4 pasos para farmacias rurales, iglesias, escuelas o promotores de salud:",
+    playbook: [
+      { step: "1. Espacio simple", desc: "Una mesa estable, una silla con respaldo firme, una toalla doblada (para ajustar altura del brazo) y un apoyo para pies bajos." },
+      { step: "2. Equipo validado", desc: "Un tensiómetro automático de brazo validado clínicamente, baterías de repuesto y, si es posible, brazalete estándar y grande." },
+      { step: "3. Teléfono offline", desc: "Abre esta app una vez con señal, espera “Lista para usar sin internet” y añádela a la pantalla de inicio. Luego funciona en modo avión con $0 de costo." },
+      { step: "4. Respaldo en papel", desc: "Imprime algunas hojas en blanco desde el Panel Comunitario para días sin electricidad o sin batería." },
+    ],
+    disclaimer: "Contenido educativo basado en guías de la American Heart Association (AHA), CDC, OMS y el ensayo ARMS (JAMA Internal Medicine 2024). No sustituye atención médica profesional.",
+  },
+  en: {
+    tabLabel: "Offline Guide",
+    title: "Offline community health guide",
+    subtitle: "Everything neighbors and volunteers need to understand blood pressure, prevent false readings, and run a shared monitoring point. Works in airplane mode.",
+    secErrors: "7 silent errors that inflate readings",
+    secErrorsSub: "Tap each card to see how much poor technique can skew systolic blood pressure (sources: AHA, CDC, and 2024 ARMS Trial in JAMA).",
+    errors: [
+      { factor: "Full bladder", impact: "+10 to +15 mmHg", tip: "Using the restroom before the 5-minute rest avoids an immediate artificial spike." },
+      { factor: "Talking or answering questions", impact: "+10 mmHg", tip: "Stay completely quiet while the cuff inflates and deflates." },
+      { factor: "Cuff over thick clothing", impact: "+5 to +50 mmHg", tip: "Always wrap the cuff directly on the bare upper arm." },
+      { factor: "Arm hanging at the side", impact: "+6.5 mmHg", tip: "Support the arm on a table with the cuff aligned at heart level." },
+      { factor: "Unsupported back or feet", impact: "+6.5 mmHg", tip: "Sit all the way back against the chair and keep both feet flat on the floor." },
+      { factor: "Arm resting on the lap", impact: "+3.9 mmHg", tip: "Raise the forearm onto a table or folded towel to reach mid-chest height." },
+      { factor: "Crossed legs", impact: "+2 to +8 mmHg", tip: "Keep legs uncrossed and relaxed throughout the measurement." },
+    ],
+    secUnderstand: "What do the two numbers (SYS & DIA) mean?",
+    sysTitle: "SYS · Systolic (top number)",
+    sysBody: "Measures the pressure in your arteries when your heart beats and pumps blood out.",
+    diaTitle: "DIA · Diastolic (bottom number)",
+    diaBody: "Measures the pressure in your arteries while your heart rests briefly between beats.",
+    twoTitle: "Why take 2 readings 1 minute apart?",
+    twoBody: "The first measurement is often slightly elevated from walking or nerves. Two verified readings give clinicians a far more reliable picture.",
+    secRanges: "Educational reference ranges (AHA)",
+    rangesNote: "Educational reference for clinic discussions only. A single measurement is never a diagnosis.",
+    ranges: [
+      { label: "Normal", range: "< 120 and < 80", tone: "ok", action: "Keep healthy habits and routine preventive checks." },
+      { label: "Elevated", range: "120–129 and < 80", tone: "warn", action: "Bring your sheet to your next preventive checkup." },
+      { label: "Stage 1 hypertension", range: "130–139 or 80–89", tone: "warn", action: "Schedule a clinic evaluation and bring sheets from multiple visits." },
+      { label: "Stage 2 hypertension", range: "≥ 140 or ≥ 90", tone: "danger", action: "See a health professional promptly. Do not self-medicate." },
+      { label: "Crisis (> 180 / > 120)", range: "> 180 and/or > 120", tone: "danger", action: "With chest pain, shortness of breath, weakness, or vision changes, call 911 immediately." },
+    ],
+    secMyths: "Common myths vs. facts",
+    myths: [
+      {
+        myth: "“I feel fine and have no headache, so my blood pressure must be normal.”",
+        fact: "Fact: High blood pressure rarely causes symptoms (“the silent killer”). Measuring properly is the only reliable way to know.",
+      },
+      {
+        myth: "“My reading was normal today, so I can stop taking my blood pressure pills.”",
+        fact: "Fact: A normal reading means your treatment is working. Never stop or change prescribed medicine without consulting your doctor.",
+      },
+      {
+        myth: "“Any cuff size works the same on any arm.”",
+        fact: "Fact: A cuff that is too small can dramatically inflate readings; one too large can underestimate them. Always verify the range marks.",
+      },
+      {
+        myth: "“If my arm was low, I can just subtract 6 mmHg by hand.”",
+        fact: "Fact: ARMS trial (JAMA 2024) averages vary widely per individual. Never alter a monitor reading—fix posture and repeat instead.",
+      },
+    ],
+    secPlaybook: "How to launch a Community Point (zero internet)",
+    playbookSub: "4-step field playbook for rural pharmacies, churches, schools, or youth health volunteers:",
+    playbook: [
+      { step: "1. Simple station", desc: "One steady table, a chair with firm back support, a folded towel (to adjust arm height), and a footrest for shorter adults." },
+      { step: "2. Validated cuff", desc: "One clinically validated upper-arm automatic monitor, spare batteries, and ideally both regular and large cuffs." },
+      { step: "3. Offline phone", desc: "Open this app once with signal, wait for “Ready offline”, and add to Home Screen. It then runs in airplane mode at $0 cost." },
+      { step: "4. Paper fallback", desc: "Print blank backup sheets from the Community Point panel for days without power or battery." },
+    ],
+    disclaimer: "Educational content based on American Heart Association (AHA), CDC, WHO, and ARMS Trial (JAMA Internal Medicine 2024) guidance. Does not replace professional clinical care.",
+  },
+};

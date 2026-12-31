@@ -101,7 +101,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(250, 247, 242, 0.84);
+  background: rgba(250, 247, 242, 0.96);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border);
@@ -1023,6 +1023,120 @@ textarea {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+.seg-tabs.four-tabs { grid-template-columns: repeat(4, 1fr); }
+
+/* Offline Educational Guide */
+.guide-wrap { display: grid; gap: 4px; }
+.guide-section { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border); }
+.guide-h { font-size: 1.08rem; font-weight: 800; color: var(--ink); margin: 0 0 6px; letter-spacing: -0.015em; }
+.guide-errors { display: grid; gap: 8px; margin-top: 10px; }
+.guide-err-card {
+  background: var(--surface-warm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  transition: background 0.15s;
+}
+.guide-err-card[open] { background: var(--surface); border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+.guide-err-card summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--ink);
+}
+.guide-err-card summary::-webkit-details-marker { display: none; }
+.guide-err-badge {
+  flex: none;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--coral-ink);
+  background: var(--surface-coral);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-variant-numeric: tabular-nums;
+}
+.guide-err-tip { margin: 10px 0 2px; font-size: 0.88rem; color: var(--ink-muted); }
+
+.guide-duo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.guide-mini {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-warm);
+}
+.guide-mini.coral { background: var(--surface-coral); }
+.guide-mini.sage { background: var(--surface-sage); }
+.guide-mini.ai { background: var(--surface-ai); }
+.guide-mini p { margin: 6px 0 0; }
+
+.range-list { display: grid; gap: 8px; margin-top: 10px; }
+.range-row {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-warm);
+  border-left: 4px solid var(--sage);
+}
+.range-row.ok { background: var(--surface-sage); border-left-color: var(--sage); }
+.range-row.warn { background: var(--surface-amber); border-left-color: #e09112; }
+.range-row.danger { background: var(--danger-soft); border-left-color: var(--danger); }
+.range-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.range-pill {
+  font-size: 0.8rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--ink);
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-variant-numeric: tabular-nums;
+}
+.range-row p { margin: 4px 0 0; }
+
+.myth-list { display: grid; gap: 8px; margin-top: 10px; }
+.myth-item {
+  background: var(--surface-warm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+.myth-item[open] { background: var(--surface); border-color: var(--border-strong); }
+.myth-item summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.93rem;
+  color: var(--ink);
+  line-height: 1.38;
+}
+.myth-fact { margin: 8px 0 2px; font-size: 0.88rem; color: var(--sage-ink); }
+
+.playbook-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.playbook-card {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-warm);
+}
+.playbook-card p { margin: 6px 0 0; }
+.guide-disclaimer { margin-top: 18px; padding-top: 12px; border-top: 1px dashed var(--border-strong); }
+
 .small { font-size: 0.88rem; }
 .row-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .chip-ico { display: inline-flex; align-items: center; }
@@ -1094,10 +1208,11 @@ textarea {
 
   .card { padding: 16px; border-radius: 22px; margin: 12px 0; }
   .seg-tabs { gap: 4px; padding: 4px; border-radius: 16px; margin-bottom: 14px; }
+  .seg-tabs.four-tabs { grid-template-columns: 1fr 1fr; }
   .seg-tabs button {
-    font-size: 0.76rem;
+    font-size: 0.8rem;
     line-height: 1.15;
-    padding: 8px 4px;
+    padding: 8px 6px;
     min-height: 40px;
     border-radius: 12px;
   }

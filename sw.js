@@ -1,11 +1,11 @@
 // Saves the whole app on the device so it works without internet.
 // The two version lines are written by build-sw.mjs. Run it after changing any file listed here.
-const APP_VERSION = "1ee7658773db";
+const APP_VERSION = "84b715ccb308";
 const MODEL_VERSION = "07e66adcdfcb";
 
 const APP_FILES = [
   "./", "index.html", "camera.html", "app.js", "rule.js", "pose.js", "voice.js",
-  "visit.html", "moved.js", "visit.js", "flow.js", "i18n.js", "qr.js", "brand.css",
+  "visit.html", "moved.js", "visit.js", "flow.js", "i18n.js", "guide.js", "qr.js", "brand.css",
   "offline.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",
   "audio/cuff.mp3", "audio/battery.mp3", "audio/damage.mp3", "audio/checked.mp3", "audio/wrong-cuff.mp3",
   "audio/stopped.mp3", "audio/rest.mp3", "audio/resting.mp3", "audio/arm.mp3", "audio/back.mp3",
