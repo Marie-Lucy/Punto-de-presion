@@ -32,7 +32,7 @@ export const GUIDE = {
       { label: "Elevada", range: "120–129 y < 80", tone: "warn", action: "Lleva tu registro a tu próximo control preventivo." },
       { label: "Hipertensión etapa 1", range: "130–139 o 80–89", tone: "warn", action: "Agenda evaluación médica; lleva tus hojas de varias visitas." },
       { label: "Hipertensión etapa 2", range: "≥ 140 o ≥ 90", tone: "danger", action: "Consulta pronto con un profesional de salud. No te automediques." },
-      { label: "Crisis (> 180 / > 120)", range: "> 180 y/o > 120", tone: "danger", action: "Si hay dolor de pecho, falta de aire, debilidad o cambios visuales, llama al 911 de inmediato." },
+      { label: "Crisis hipertensiva", range: "> 180 y/o > 120", tone: "danger", action: "Si hay dolor de pecho, falta de aire, debilidad o cambios visuales, llama al 911 de inmediato." },
     ],
     secMyths: "Mitos frecuentes vs. realidad",
     myths: [
@@ -59,7 +59,7 @@ export const GUIDE = {
       { step: "1. Espacio simple", desc: "Una mesa estable, una silla con respaldo firme, una toalla doblada (para ajustar altura del brazo) y un apoyo para pies bajos." },
       { step: "2. Equipo validado", desc: "Un tensiómetro automático de brazo validado clínicamente, baterías de repuesto y, si es posible, brazalete estándar y grande." },
       { step: "3. Teléfono offline", desc: "Abre esta app una vez con señal, espera “Lista para usar sin internet” y añádela a la pantalla de inicio. Luego funciona en modo avión con $0 de costo." },
-      { step: "4. Respaldo en papel", desc: "Imprime algunas hojas en blanco desde el Panel Comunitario para días sin electricidad o sin batería." },
+      { step: "4. Respaldo en papel", desc: "Imprime algunas hojas en blanco desde la pestaña Punto Comunitario para días sin electricidad o sin batería." },
     ],
     disclaimer: "Contenido educativo basado en guías de la American Heart Association (AHA), CDC, OMS y el ensayo ARMS (JAMA Internal Medicine 2024). No sustituye atención médica profesional.",
   },
@@ -92,7 +92,7 @@ export const GUIDE = {
       { label: "Elevated", range: "120–129 and < 80", tone: "warn", action: "Bring your sheet to your next preventive checkup." },
       { label: "Stage 1 hypertension", range: "130–139 or 80–89", tone: "warn", action: "Schedule a clinic evaluation and bring sheets from multiple visits." },
       { label: "Stage 2 hypertension", range: "≥ 140 or ≥ 90", tone: "danger", action: "See a health professional promptly. Do not self-medicate." },
-      { label: "Crisis (> 180 / > 120)", range: "> 180 and/or > 120", tone: "danger", action: "With chest pain, shortness of breath, weakness, or vision changes, call 911 immediately." },
+      { label: "Hypertensive crisis", range: "> 180 and/or > 120", tone: "danger", action: "With chest pain, shortness of breath, weakness, or vision changes, call 911 immediately." },
     ],
     secMyths: "Common myths vs. facts",
     myths: [

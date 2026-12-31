@@ -17,6 +17,7 @@ In rural areas where a shared cuff or community monitor is the only accessible s
   3. & 4. Posture confirmation (arm at heart level, back supported, feet flat) with **built-in on-device AI Camera arm-height check** (`MediaPipe Pose Landmarker`, calibrated drop limit `≤ 0.28`), followed by two readings 1 minute apart.
   5. **Clinic-Ready Sheet** with verified posture badges, printable layout, **zero-dependency offline SVG QR code** for instant clinic intake, copy-to-clipboard summary, and permanent local wipe on finish.
 - **Interactive ARMS Trial Simulator**: Slide a reference systolic/diastolic reading and compare *On the table*, *On the lap*, and *Hanging* to see threshold crossings (`130` / `140 mmHg`) in real time.
+- **100% Offline Community Health Guide**: Built-in bilingual educational reference (7 silent technique errors with mmHg impact, SYS/DIA plain-language guide, AHA educational reference table, Myth vs. Fact accordions, and a 4-step Community Point deployment playbook) that works in airplane mode.
 - **Community Point Panel**: Shows live monitor operational status plus **anonymous** quality counters (completed visits, % optimal posture, AI camera checks, **0 bytes** of personal health data stored).
 - **Zero-Network Privacy & Offline Reliability**: Strict `Content-Security-Policy` blocks all external requests (including MediaPipe telemetry). All code, MediaPipe WASM/model (~20 MB), SVG illustrations, and voice prompts run 100% on-device.
 

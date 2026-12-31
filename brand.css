@@ -1029,7 +1029,7 @@ textarea {
 .guide-wrap { display: grid; gap: 4px; }
 .guide-section { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border); }
 .guide-h { font-size: 1.08rem; font-weight: 800; color: var(--ink); margin: 0 0 6px; letter-spacing: -0.015em; }
-.guide-errors { display: grid; gap: 8px; margin-top: 10px; }
+.guide-errors { display: grid; gap: 8px; margin-top: 10px; align-items: start; }
 .guide-err-card {
   background: var(--surface-warm);
   border: 1px solid var(--border);
@@ -1043,20 +1043,35 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   cursor: pointer;
   font-weight: 700;
-  font-size: 0.94rem;
+  font-size: 0.93rem;
   color: var(--ink);
 }
 .guide-err-card summary::-webkit-details-marker { display: none; }
+.guide-err-name { flex: 1; min-width: 0; }
+.guide-err-card summary::after {
+  content: "+";
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(30, 25, 22, 0.08);
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+.guide-err-card[open] summary::after { content: "−"; background: var(--ink); color: #ffffff; }
 .guide-err-badge {
   flex: none;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 800;
   color: var(--coral-ink);
   background: var(--surface-coral);
-  padding: 4px 10px;
+  padding: 4px 9px;
   border-radius: var(--radius-pill);
   font-variant-numeric: tabular-nums;
 }
@@ -1080,14 +1095,16 @@ textarea {
 
 .range-list { display: grid; gap: 8px; margin-top: 10px; }
 .range-row {
-  padding: 12px 14px;
+  padding: 12px 14px 12px 16px;
   border-radius: var(--radius-sm);
   background: var(--surface-warm);
-  border-left: 4px solid var(--sage);
+  border: 1px solid var(--border);
+  box-shadow: inset 4px 0 0 var(--sage);
+  overflow: hidden;
 }
-.range-row.ok { background: var(--surface-sage); border-left-color: var(--sage); }
-.range-row.warn { background: var(--surface-amber); border-left-color: #e09112; }
-.range-row.danger { background: var(--danger-soft); border-left-color: var(--danger); }
+.range-row.ok { background: var(--surface-sage); box-shadow: inset 4px 0 0 var(--sage); }
+.range-row.warn { background: var(--surface-amber); box-shadow: inset 4px 0 0 #e09112; }
+.range-row.danger { background: var(--danger-soft); box-shadow: inset 4px 0 0 var(--danger); }
 .range-top {
   display: flex;
   align-items: center;
@@ -1096,32 +1113,53 @@ textarea {
   gap: 6px;
 }
 .range-pill {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 800;
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.86);
   color: var(--ink);
   padding: 3px 9px;
   border-radius: var(--radius-pill);
   font-variant-numeric: tabular-nums;
 }
-.range-row p { margin: 4px 0 0; }
+.range-row p { margin: 5px 0 0; }
 
-.myth-list { display: grid; gap: 8px; margin-top: 10px; }
+.myth-list { display: grid; gap: 8px; margin-top: 10px; align-items: start; }
 .myth-item {
   background: var(--surface-warm);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 12px 14px;
 }
-.myth-item[open] { background: var(--surface); border-color: var(--border-strong); }
+.myth-item[open] { background: var(--surface); border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
 .myth-item summary {
+  list-style: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
   cursor: pointer;
   font-weight: 700;
-  font-size: 0.93rem;
+  font-size: 0.92rem;
   color: var(--ink);
   line-height: 1.38;
 }
-.myth-fact { margin: 8px 0 2px; font-size: 0.88rem; color: var(--sage-ink); }
+.myth-item summary::-webkit-details-marker { display: none; }
+.myth-item summary::after {
+  content: "+";
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: rgba(30, 25, 22, 0.08);
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+.myth-item[open] summary::after { content: "−"; background: var(--ink); color: #ffffff; }
+.myth-fact { margin: 9px 0 2px; font-size: 0.88rem; color: var(--sage-ink); }
 
 .playbook-grid {
   display: grid;
@@ -1136,6 +1174,27 @@ textarea {
 }
 .playbook-card p { margin: 6px 0 0; }
 .guide-disclaimer { margin-top: 18px; padding-top: 12px; border-top: 1px dashed var(--border-strong); }
+
+@media (min-width: 720px) {
+  .guide-errors, .myth-list { grid-template-columns: 1fr 1fr; }
+}
+
+/* Sun Mode (.bright) high-contrast upgrades for tabs, guide cards & demo pill */
+.bright .seg-tabs { background: #ffffff; border: 2px solid #0f0c0a; }
+.bright .seg-tabs button { color: #0f0c0a; }
+.bright .seg-tabs button[aria-pressed="true"],
+.bright .seg-tabs button[aria-pressed="true"]:hover:not(:disabled) {
+  background: #0f0c0a;
+  color: #ffffff;
+}
+.bright button.chip-btn.demo-chip {
+  background: #fde68a;
+  border: 2px solid #0f0c0a;
+  color: #0f0c0a;
+}
+.bright .guide-err-card, .bright .myth-item, .bright .range-row, .bright .playbook-card, .bright .guide-mini {
+  border: 2px solid #0f0c0a;
+}
 
 .small { font-size: 0.88rem; }
 .row-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
