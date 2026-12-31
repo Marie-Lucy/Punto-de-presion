@@ -117,30 +117,43 @@ function renderHeader() {
   const isBright = document.documentElement.classList.contains("bright");
   const isMuted = !!memory.get(MUTED);
 
-  const logoSvg = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/><path d="M9 11h2l1-2 1.5 4 1-2h1.5"/></svg>`;
+  const logoSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/><path d="M9 11h2l1-2 1.5 4 1-2h1.5"/></svg>`;
   const brandBtn = el("button", {
     type: "button",
     className: "brand-mark",
     onclick: () => (visit?.readings?.length ? endVisit() : start()),
-  }, svgNode(logoSvg, "brand-icon"), el("span", { textContent: c.brand }));
+  }, svgNode(logoSvg, "brand-icon"), el("span", { className: "brand-name", textContent: c.brand }));
 
-  const demoBtn = button(demo ? c.demoOn : c.demoOff, () => {
-    demo = !demo;
-    renderHeader();
-    currentRerender?.();
-  }, `chip-btn demo-chip${demo ? " active" : ""}`);
+  const demoBtn = el("button", {
+    type: "button",
+    className: `chip-btn demo-chip${demo ? " active" : ""}`,
+    onclick: () => { demo = !demo; renderHeader(); currentRerender?.(); },
+  }, el("span", { className: "hide-xs", textContent: demo ? c.demoOn : c.demoOff }),
+     el("span", { className: "only-xs", textContent: demo ? "Demo ✓" : "Demo" }));
+  demoBtn.setAttribute("aria-label", demo ? c.demoOn : c.demoOff);
 
-  const voiceBtn = button(isMuted ? c.voiceOff : c.voiceOn, () => {
-    memory.set(MUTED, isMuted ? null : true);
-    renderHeader();
-    if (!memory.get(MUTED) && spoken.name) speak(spoken.name, spoken.text);
-    else hush();
-  }, "chip-btn");
+  const voiceIcon = isMuted
+    ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`
+    : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+  const voiceBtn = el("button", {
+    type: "button",
+    className: "chip-btn icon-chip",
+    onclick: () => {
+      memory.set(MUTED, isMuted ? null : true);
+      renderHeader();
+      if (!memory.get(MUTED) && spoken.name) speak(spoken.name, spoken.text);
+      else hush();
+    },
+  }, svgNode(voiceIcon, "chip-ico"), el("span", { className: "hide-xs", textContent: isMuted ? c.voiceOff : c.voiceOn }));
+  voiceBtn.setAttribute("aria-label", isMuted ? c.voiceOff : c.voiceOn);
 
-  const brightBtn = button(isBright ? c.brightOn : c.brightOff, () => {
-    setBright(!isBright);
-    renderHeader();
-  }, `chip-btn${isBright ? " active" : ""}`);
+  const sunIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`;
+  const brightBtn = el("button", {
+    type: "button",
+    className: `chip-btn icon-chip${isBright ? " active" : ""}`,
+    onclick: () => { setBright(!isBright); renderHeader(); },
+  }, svgNode(sunIcon, "chip-ico"), el("span", { className: "hide-xs", textContent: isBright ? c.brightOn : c.brightOff }));
+  brightBtn.setAttribute("aria-label", isBright ? c.brightOn : c.brightOff);
 
   const langBtn = button(c.langToggle, () => {
     lang = lang === "es" ? "en" : "es";
