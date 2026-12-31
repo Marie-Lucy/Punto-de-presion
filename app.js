@@ -5,20 +5,27 @@ const $ = (id) => document.getElementById(id);
 const video = $("video"), canvas = $("overlay");
 const POSE = {
   table: "Arm resting on the table, at heart level",
-  lap: "Hand on the lap", hanging: "Arm hanging at the side",
+  lap: "Hand on the lap",
+  hanging: "Arm hanging at the side",
 };
 const SETTLE_MS = 3000, MEASURE_MS = 2500;
 let frontCamera = false, lastTime = -1, timings = [];
-let run = null; // { plan, trials, phase: "waiting"|"settling"|"measuring", since, frames }
+let run = null;
 let busy = false;
+let rafId = 0;
 
 function show(text, state = "", detail = "") {
   if ($("message").textContent !== text) $("message").textContent = text;
   $("message").dataset.state = state;
   $("detail").textContent = detail;
 }
+
 function goTo(id) {
   for (const s of ["start", "camera", "results"]) $(s).hidden = s !== id;
+  if (id !== "camera" && rafId) {
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+  }
 }
 
 async function start() {
@@ -30,18 +37,18 @@ async function start() {
     show("Opening the camera…");
     await openCamera(video, frontCamera);
     show("Loading…", "", "The first visit downloads about 20 MB.");
-    const firstLoad = !detector;
     await loadDetector();
     $("begin").disabled = false;
-    if (firstLoad) requestAnimationFrame(loop);
+    if (!rafId) rafId = requestAnimationFrame(loop);
   } catch (e) {
     show(cameraError(e), "", `Details: ${e.name || ""} ${e.message || e}. Update Chrome and reload the page.`);
   } finally { busy = false; }
 }
 
 function loop() {
-  requestAnimationFrame(loop);
-  if ($("camera").hidden || busy || video.readyState < 2 || !video.videoWidth) return;
+  if ($("camera").hidden) { rafId = 0; return; }
+  rafId = requestAnimationFrame(loop);
+  if (busy || video.readyState < 2 || !video.videoWidth) return;
   if (run) advance();
   if ($("camera").hidden || video.currentTime === lastTime) return;
   lastTime = video.currentTime;
@@ -53,7 +60,7 @@ function loop() {
   if (timings.length > 600) timings.shift();
   const result = analyze(points, video.videoWidth, video.videoHeight);
   draw(canvas, video, points, result);
-  if (!run) show(MESSAGE[result.state], result.state, result.reason ? REASON[result.reason] : `Arm drop: ${result.drop.toFixed(2)}`);
+  if (!run) show(MESSAGE[result.state], result.state, result.reason ? REASON[result.reason] : `Arm drop: ${result.drop.toFixed(2)} (limit ≤ ${LIMITS.low})`);
   else if (run.phase === "measuring") run.frames.push(result);
 }
 
@@ -71,7 +78,6 @@ function advance() {
     if (elapsed >= SETTLE_MS) Object.assign(run, { phase: "measuring", since: performance.now(), frames: [] });
   } else if (run.phase === "measuring") {
     show("Measuring…");
-    // A slow phone gets more time to collect 3 frames, up to 10 seconds.
     if (elapsed >= MEASURE_MS && (run.frames.length >= 3 || elapsed > 10000)) {
       const { state, drop } = summarize(run.frames);
       run.trials.push({ pose: run.plan[run.trials.length], state, drop, frames: run.frames.length });
@@ -87,9 +93,9 @@ function leaveRun() {
 }
 
 function finish() {
-  const { trials } = run, s = score(trials), ms = Math.round(median(timings));
+  const { trials } = run, s = score(trials), ms = Math.round(median(timings) ?? 0);
   leaveRun();
-  video.srcObject.getTracks().forEach((t) => t.stop());
+  video.srcObject?.getTracks().forEach((t) => t.stop());
   $("title").textContent = `${s.correct} of ${s.total} correct`;
   $("summary").textContent = `${s.passed ? "Reached the target of 16: continue with the camera." : "Below 16: review the data before deciding."} ` +
     `Good arm position: ${s.goodArm} of 10. Low arm: ${s.lowArm} of 10. Unclear: ${s.unclear}. Time per image: ${ms} ms (${engine}).`;
@@ -106,7 +112,7 @@ function finish() {
     "trial,position,app,drop,frames", ...rows.map((r, n) => [...r, trials[n].frames].join(",")),
   ].join("\n");
   $("text").hidden = true;
-  $("copy").textContent = "Copy results";
+  $("copy").textContent = "Copy results (CSV)";
   goTo("results");
 }
 

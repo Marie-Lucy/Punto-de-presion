@@ -1,25 +1,25 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <!-- Blocks every external connection, including MediaPipe usage logs. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' data: blob:">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Punto de Presión: offline community blood pressure measurement guide with on-device MediaPipe arm-height AI, interactive ARMS trial simulator, and QR clinic sheet.">
 <title>Punto de Presión</title>
-<meta name="theme-color" content="#08341e">
+<meta name="theme-color" content="#e55b46">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="brand.css">
 </head>
 <body>
-<p id="demo" hidden>Demo: short timers, sample data</p>
-<div id="bg" aria-hidden="true"></div>
+<div id="demo" hidden></div>
+<header id="header" class="app-header"></header>
 <main id="app"></main>
-<p id="offline" role="status"></p>
-<noscript>This page needs JavaScript.</noscript>
+<div class="offline-bar"><p id="offline" role="status"></p></div>
+<noscript>This app needs JavaScript to run.</noscript>
 <script type="module" src="visit.js"></script>
-<script type="module" src="glass.js"></script>
 <script type="module" src="offline.js"></script>
 </body>
 </html>

@@ -1,6 +1,17 @@
-// Registers the offline copy and tells the helper whether it is ready.
+// Registers the offline copy and tells the helper whether it is ready (bilingual ES/EN).
+import { COPY, detectLang } from "./i18n.js";
+
 const box = document.getElementById("offline");
-const say = (text) => { box.textContent = text; };
+let statusKey = "";
+
+function renderStatus() {
+  if (!box) return;
+  const lang = detectLang();
+  box.textContent = statusKey ? (COPY[lang]?.offline?.[statusKey] || "") : "";
+}
+const setStatus = (key) => { statusKey = key; renderStatus(); };
+
+document.addEventListener("langchange", renderStatus);
 
 async function saved() {
   const files = ["index.html", "camera.html", "vendor/pose_landmarker_lite.task", "vendor/wasm/vision_wasm_internal.wasm"];
@@ -8,25 +19,32 @@ async function saved() {
 }
 
 async function setUp() {
-  if (!("serviceWorker" in navigator)) return say("This browser cannot save the app. It needs internet to open.");
+  if (!("serviceWorker" in navigator)) return setStatus("unsupported");
   const reg = await navigator.serviceWorker.register("sw.js", { updateViaCache: "none" });
-  // A newer version was saved earlier: switch to it now, before a visit begins.
   if (reg.waiting && navigator.serviceWorker.controller) {
     navigator.serviceWorker.addEventListener("controllerchange", () => location.reload(), { once: true });
     reg.waiting.postMessage("activate");
     return;
   }
-  if (await saved()) return say("Ready to use without internet.");
-  say("Saving the app for use without internet (about 20 MB). Keep this page open.");
-  const worker = reg.installing || reg.waiting || reg.active;
+  if (await saved()) return setStatus("ready");
+
+  const worker = reg.installing || reg.waiting;
+  if (!worker) {
+    // Active SW exists but cache was evicted: trigger update check or report failed instead of hanging forever.
+    reg.update().catch(() => {});
+    return setStatus("failed");
+  }
+
+  setStatus("saving");
   const check = async () => {
-    if (await saved()) say("Ready to use without internet.");
-    else if (worker.state === "redundant") say("Not saved for use without internet yet. Connect and reload this page to try again.");
+    if (await saved()) setStatus("ready");
+    else if (worker.state === "redundant") setStatus("failed");
   };
   worker.addEventListener("statechange", check);
   await check();
   navigator.storage?.persist?.().catch(() => {});
 }
+
 setUp().catch(async () => {
-  say((await saved().catch(() => false)) ? "Ready to use without internet." : "Not saved for use without internet yet. Connect and reload this page to try again.");
+  setStatus((await saved().catch(() => false)) ? "ready" : "failed");
 });

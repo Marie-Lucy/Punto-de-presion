@@ -40,8 +40,48 @@ export function checkNumbers(top, bottom) {
   return null;
 }
 
+export function checkNumbersCode(top, bottom) {
+  if (![top, bottom].every((v) => /^\d{2,3}$/.test(String(v).trim()))) return "format";
+  const t = Number(top), b = Number(bottom);
+  if (t < 40 || t > 300 || b < 20 || b > 200) return "range";
+  if (t <= b) return "order";
+  return null;
+}
+
 // A reading keeps its exact numbers. Bad technique only adds the word "Repeat".
 export function makeReading(top, bottom, position, at) {
   const wrong = failed(POSITION, position).map((p) => p.id);
   return { top: Number(top), bottom: Number(bottom), at, wrong, repeat: wrong.length > 0 };
+}
+
+// Educational ARMS trial projection (never used to alter a real measurement).
+export function simulateArmError(baseSys, baseDia, poseId) {
+  const item = LESSON.find((l) => l.id === poseId) || LESSON[0];
+  return {
+    sys: +(baseSys + item.top).toFixed(1),
+    dia: +(baseDia + item.bottom).toFixed(1),
+    deltaSys: item.top,
+    deltaDia: item.bottom,
+    crosses130: baseSys < 130 && baseSys + item.top >= 130,
+    crosses140: baseSys < 140 && baseSys + item.top >= 140,
+  };
+}
+
+// Anonymous aggregate stats for the shared community point (zero personal data or readings).
+export function updatePointStats(prev, { readings, usedCamera = false, demo = false }) {
+  const base = {
+    visits: prev?.visits || 0,
+    cleanReadings: prev?.cleanReadings || 0,
+    totalReadings: prev?.totalReadings || 0,
+    cameraChecks: prev?.cameraChecks || 0,
+    lastVisitAt: prev?.lastVisitAt || null,
+  };
+  if (demo || !readings?.length) return base;
+  return {
+    visits: base.visits + 1,
+    cleanReadings: base.cleanReadings + readings.filter((r) => !r.repeat).length,
+    totalReadings: base.totalReadings + readings.length,
+    cameraChecks: base.cameraChecks + (usedCamera ? 1 : 0),
+    lastVisitAt: Date.now(),
+  };
 }

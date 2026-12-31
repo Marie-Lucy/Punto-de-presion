@@ -1,47 +1,54 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <!-- Blocks every external connection, including MediaPipe usage logs. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' data: blob:">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Punto de Presión: camera test</title>
-<meta name="theme-color" content="#08341e">
+<meta name="description" content="20-trial on-device camera validation benchmark for Punto de Presión arm-height detection.">
+<title>Punto de Presión — Camera Benchmark</title>
+<meta name="theme-color" content="#e55b46">
 <link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="brand.css">
 </head>
 <body>
-<div id="bg" aria-hidden="true"></div>
-<main>
+<header class="app-header">
+  <div class="header-inner">
+    <a href="./" class="brand-mark">
+      <span class="brand-icon" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/><path d="M9 11h2l1-2 1.5 4 1-2h1.5"/></svg>
+      </span>
+      <span>Punto de Presión</span>
+    </a>
+    <a href="./" class="chip-btn">‹ Guided visit / Visita guiada</a>
+  </div>
+</header>
+<main class="narrow">
 <section id="start">
-  <nav class="top"><a href="./">‹ Guided visit</a></nav>
-  <h1 class="caps">Camera test</h1>
-  <p class="lead">Checks whether this phone can tell an arm supported at heart level from an arm that is too low.</p>
-  <figure class="hero">
-    <img src="img/hero.webp" width="1128" height="784" alt="An older adult sits at a table with their back supported. The cuff on their upper arm is level with the heart.">
-    <img class="float" src="img/hero-phone.webp" width="1128" height="784" alt="A phone to their side shows the arm position.">
-    <figcaption>Heart level</figcaption>
-  </figure>
-  <div class="glass card">
+  <p class="eyebrow">On-device Computer Vision Benchmark</p>
+  <h1>Camera test (20 trials)</h1>
+  <p class="lead">Measures how accurately this phone distinguishes a heart-level supported arm from a low arm using offline MediaPipe Pose.</p>
+  <div class="card">
     <h2>Before you start</h2>
-  <ol class="steps">
-      <li><span>Seat the person next to a table, with their back supported.</span><img src="img/step-seat.webp" width="228" height="228" alt=""></li>
-      <li><span>Place the phone to the person’s side, on the side of the arm that rests on the table.</span><img src="img/step-phone.webp" width="228" height="228" alt=""></li>
-      <li><span>Keep the phone upright and still. The shoulder, elbow and hip must be visible.</span><img src="img/step-frame.webp" width="228" height="228" alt=""></li>
-      <li><span>A second person operates the phone.</span><img src="img/step-two.webp" width="228" height="228" alt=""></li>
+    <ol class="steps">
+      <li><span>Seat the person next to a table, with their back supported.</span></li>
+      <li><span>Place the phone to the person’s side, facing the arm that rests on the table.</span></li>
+      <li><span>Keep the phone upright and still so the shoulder, elbow, and hip stay in frame.</span></li>
+      <li><span>A second person operates the phone and confirms each of the 20 shuffled trials.</span></li>
     </ol>
   </div>
-  <div class="glass card small">
-    <p id="offline" role="status"></p>
-    <p>Video is processed on this phone. It is not saved or sent. This test does not measure blood pressure or give medical advice.</p>
+  <div class="card small">
+    <p>Video is processed 100% on this phone and never saved or sent. This technical benchmark does not measure blood pressure or provide medical advice.</p>
   </div>
-  <div class="dock glass clear"><button id="open" class="cam">Open camera</button></div>
+  <div class="dock"><button id="open">Open camera</button></div>
 </section>
-<section id="camera" class="lite" hidden>
+<section id="camera" hidden>
   <div id="stage"><video id="video" playsinline muted></video><canvas id="overlay"></canvas></div>
-  <div id="message" class="glass" role="status" aria-live="polite">Loading…</div>
+  <div id="message" role="status" aria-live="polite">Loading…</div>
   <div id="detail"></div>
-  <div class="dock tall glass">
+  <div class="dock tall">
     <button id="begin" disabled>Start the 20 trials</button>
     <button id="ready" hidden>The person is in position</button>
     <button id="switch" class="sec">Switch camera</button>
@@ -50,16 +57,18 @@
 </section>
 <section id="results" hidden>
   <h1 id="title"></h1>
-  <p id="summary" class="glass card"></p>
-  <button id="copy">Copy results</button>
-  <button id="again" class="sec">Run another test</button>
-  <div class="glass card"><table><thead><tr><th>#</th><th>Actual position</th><th>App said</th><th>Drop</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <p id="summary" class="card"></p>
+  <div class="row-actions">
+    <button id="copy">Copy results (CSV)</button>
+    <button id="again" class="sec">Run another test</button>
+  </div>
+  <div class="card"><table><thead><tr><th>#</th><th>Actual position</th><th>App said</th><th>Drop</th></tr></thead><tbody id="rows"></tbody></table></div>
   <textarea id="text" aria-label="Results" readonly hidden rows="8" style="width:100%"></textarea>
-  <p class="glass card small">This is a technical test with few measurements. It is not a medical validation.</p>
+  <p class="card small">This is a technical benchmark with 20 trials. It is not a medical validation.</p>
 </section>
 </main>
+<div class="offline-bar"><p id="offline" role="status"></p></div>
 <script type="module" src="app.js"></script>
-<script type="module" src="glass.js"></script>
 <script type="module" src="offline.js"></script>
 </body>
 </html>

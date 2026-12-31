@@ -1,13 +1,13 @@
 {
   "name": "Punto de Presión",
   "short_name": "Punto de Presión",
-  "description": "A guide to measuring blood pressure correctly at a shared community point.",
-  "lang": "en",
+  "description": "Offline bilingual community blood pressure guide with on-device MediaPipe arm-height AI, ARMS simulator, and QR clinic sheet.",
+  "lang": "es",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#08341e",
-  "theme_color": "#08341e",
+  "background_color": "#faf7f2",
+  "theme_color": "#e55b46",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

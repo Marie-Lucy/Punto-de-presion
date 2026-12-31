@@ -1,7 +1,7 @@
 // Arm position rule. No camera or screen code, so it can be tested on its own.
 // The thresholds are starting points and must be tuned with real people.
 export const LIMITS = {
-  low: 0.24,         // above this: arm too low
+  low: 0.28,         // above this: arm too low (anatomical heart-level drop is ~0.25-0.26)
   high: 0.02,        // below this: arm too high
   visible: 0.6,      // minimum confidence for shoulder, elbow and hip
   sideways: 0.45,    // maximum gap between shoulders (in torso lengths) to count as a side view

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { EQUIPMENT, POSITION, failed, secondsLeft, clock, checkNumbers, makeReading } from "./flow.js";
+import { EQUIPMENT, POSITION, failed, secondsLeft, clock, checkNumbers, makeReading, simulateArmError, updatePointStats } from "./flow.js";
 
 test("one No fails the equipment check", () => {
   const ok = Object.fromEntries(EQUIPMENT.map((e) => [e.id, true]));
@@ -30,4 +30,25 @@ test("bad position marks Repeat and never changes the numbers", () => {
   assert.deepEqual([r.top, r.bottom, r.repeat, r.wrong], [131, 84, true, ["arm"]]);
   assert.equal(makeReading("131", "84", { arm: true, back: true, legs: true }, 0).repeat, false);
   assert.equal(POSITION.length, 3);
+});
+test("ARMS simulator projects documented mmHg shifts and threshold crossings", () => {
+  const side = simulateArmError(126, 78, "side");
+  assert.equal(side.sys, 132.5);
+  assert.equal(side.dia, 82.4);
+  assert.equal(side.crosses130, true);
+  assert.equal(side.crosses140, false);
+  assert.equal(simulateArmError(126, 78, "table").deltaSys, 0);
+});
+test("community point stats aggregate anonymously and ignore demo runs", () => {
+  const readings = [
+    makeReading("120", "78", { arm: true, back: true, legs: true }, 1),
+    makeReading("122", "79", { arm: false, back: true, legs: true }, 2),
+  ];
+  const s1 = updatePointStats(null, { readings, usedCamera: true, demo: false });
+  assert.equal(s1.visits, 1);
+  assert.equal(s1.cleanReadings, 1);
+  assert.equal(s1.totalReadings, 2);
+  assert.equal(s1.cameraChecks, 1);
+  const sDemo = updatePointStats(s1, { readings, usedCamera: true, demo: true });
+  assert.equal(sDemo.visits, 1);
 });
