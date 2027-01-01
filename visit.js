@@ -92,6 +92,13 @@ const nature = (name, className = "") => {
   img.setAttribute("aria-hidden", "true");
   return img;
 };
+// The same plants, pale and grainy, as a backdrop for the illustrations.
+const MIST = { cuff: ["orchid", "heliconia"], arm: ["heliconia", "orchid"], battery: ["frog", "heliconia"], damage: ["orchid", "frog"] };
+const mist = (name, side) => {
+  const img = el("img", { src: `img/mist-${name}.webp`, alt: "", className: `mist ${side}`, draggable: false });
+  img.setAttribute("aria-hidden", "true");
+  return img;
+};
 const quetzal = () => el("div", { className: "quetzal" }, nature("quetzal-tail", "tail"), nature("quetzal"), el("i", { className: "blink" }));
 const tile = (name) => el("div", { className: "nature-tile" }, nature(name, name));
 const intro = (name, ...text) => el("div", { className: "intro" }, el("div", {}, text), tile(name));
@@ -254,7 +261,9 @@ function screen({ voice = "", voiceText = "", step = 0, part = "", title = "", b
   ].filter(Boolean);
   if (wide) app.replaceChildren(...parts);
   else app.replaceChildren(el("div", { className: `visit${ART[art] ? " has-art" : ""}${calm ? " calm" : ""}` },
-    nature(calm || "frog", "visit-deco"),
+    ART[art]
+      ? el("div", { className: "backdrop" }, mist(MIST[art][0], "left"), mist(MIST[art][1], "right"))
+      : nature(calm || "frog", "visit-deco"),
     ART[art] ? el("div", { className: `visit-art art-${art}`, ariaHidden: "true" }, picture(art)) : null,
     el("div", { className: "panel" }, parts)));
 
@@ -299,7 +308,7 @@ function armsSimulator({ heading = true } = {}) {
 
   // The three pictures share one frame, so stacking them lets only the arm seem to move.
   const pictures = LESSON.map((l) => picture(l.id, s.positions[l.id].name));
-  const stage = el("div", { className: "sim-stage" }, pictures);
+  const stage = el("div", { className: "sim-stage" }, mist("fern", "left"), mist("fern", "right"), pictures);
   const bubble = el("div", { className: "sim-bubble" });
   const sysOut = el("output"), diaOut = el("output");
   const sysInput = el("input", { type: "range", min: 95, max: 165, value: baseSys });

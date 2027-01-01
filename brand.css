@@ -158,8 +158,8 @@ button.chip-btn.demo-chip { border-color: var(--ink); }
 .sim-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 6vw, 88px); align-items: center; }
 .sim-picture { position: relative; padding: 26px 26px 0 0; }
 .sim-stage { position: relative; aspect-ratio: 1; border-radius: var(--r); background: radial-gradient(circle at 47% 40%, #d3e6a9 0 33%, transparent 33.3%), linear-gradient(160deg, #b9d685, var(--green) 60%, #8db659); overflow: hidden; }
-.sim-stage img { position: absolute; left: 5%; bottom: 4%; width: 90%; height: 90%; object-fit: contain; opacity: 0; transition: opacity 0.25s 0.12s; }
-.sim-stage img.on { z-index: 1; opacity: 1; transition: opacity 0.25s; }
+.sim-stage img:not(.mist) { position: absolute; left: 5%; bottom: 4%; width: 90%; height: 90%; object-fit: contain; opacity: 0; transition: opacity 0.25s 0.12s; }
+.sim-stage img:not(.mist).on { z-index: 1; opacity: 1; transition: opacity 0.25s; }
 .sim-bubble { position: absolute; z-index: 2; right: 0; top: 0; display: grid; place-content: center; justify-items: center; width: 132px; height: 132px; border-radius: 50%; background: var(--lilac); color: var(--ink); }
 .sim-bubble[data-pose="table"] { background: var(--lime); }
 .sim-bubble b { font: 600 2.6rem/1 var(--sans); letter-spacing: -0.04em; }
@@ -401,7 +401,17 @@ textarea { padding: 12px; border: 1px solid var(--line-strong); border-radius: 1
 .visit { position: relative; }
 .visit > .panel { position: relative; z-index: 1; }
 .visit-deco { position: fixed; left: -10px; bottom: -20px; z-index: 0; width: min(560px, 46vw); transform-origin: 0 100%; animation: sway 8s ease-in-out infinite alternate; --from: -0.8deg; --to: 0.8deg; }
-.has-art .visit-deco { display: none; }
+
+/* Grainy plants behind the illustrations: they fill the space without asking for attention */
+.mist { position: absolute; display: block; max-width: none; pointer-events: none; user-select: none; animation: sway 9s ease-in-out infinite alternate; --from: -0.8deg; --to: 0.8deg; }
+#demo, #header { position: relative; z-index: 1; }
+.backdrop { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.backdrop .mist { opacity: 0.72; mask-image: linear-gradient(to left, transparent, #000 24%), linear-gradient(to top, transparent, #000 20%); mask-composite: intersect; }
+.backdrop .left { left: -24px; top: 84px; width: min(54vw, 980px); transform-origin: 0 40%; }
+.backdrop .right { right: -24px; bottom: -40px; width: min(44vw, 820px); scale: -1 1; transform-origin: 50% 60%; animation-duration: 11s; }
+.sim-stage .mist { opacity: 0.62; }
+.sim-stage .right { right: -9%; bottom: -5%; width: 66%; transform-origin: 30% 100%; }
+.sim-stage .left { left: -20%; top: -12%; width: 58%; rotate: 78deg; transform-origin: 30% 100%; animation-duration: 12s; }
 
 /* Step pictures: people rest on the bottom edge with the arm going behind the card, objects float */
 .visit-art { z-index: 0; pointer-events: none; }
@@ -436,6 +446,12 @@ textarea { padding: 12px; border: 1px solid var(--line-strong); border-radius: 1
 }
 @media (min-width: 2000px) { .quetzal { -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent); mask-image: linear-gradient(90deg, #000 80%, transparent); } }
 @media (max-width: 1080px) { .visit-deco { display: none; } }
+@media (max-width: 760px) {
+  .backdrop { position: absolute; bottom: auto; height: 250px; }
+  .backdrop .left { top: -40px; width: min(86vw, 460px); }
+  .backdrop .right { bottom: auto; top: -60px; width: min(70vw, 400px); }
+  .visit:has(.check-list) .backdrop { display: none; }
+}
 @media (min-width: 861px) and (max-width: 1080px) { .art-cuff { display: none; } }
 @media (max-width: 860px) {
   .hero-picture { width: 100%; margin: 0; min-height: 0; height: 84vw; max-height: 560px; }
@@ -453,7 +469,7 @@ textarea { padding: 12px; border: 1px solid var(--line-strong); border-radius: 1
 .bright .hero { background: #fff; }
 .bright .sim-stage { background: #cfe6a0; }
 .bright .visit-art::before { background: #cfe6a0; }
-.bright .hero::before, .bright .visit-deco, .bright .hero-fern { display: none; }
+.bright .hero::before, .bright .visit-deco, .bright .mist, .bright .hero-fern { display: none; }
 .bright .nature-tile { background: #fff; border: 2px solid #000; }
 .bright .visit.calm { padding-top: 14px; }
 .bright :is(.hero-card, .panel, .thumb, .guide-mini, .status-banner, .sheet, .badge-ok, .range-pill, dialog) { border: 2px solid #000; }
@@ -464,7 +480,7 @@ textarea { padding: 12px; border: 1px solid var(--line-strong); border-radius: 1
 
 @media print {
   html, body, body.quiet { display: block; background: #fff; color: #000; font-size: 12pt; }
-  #demo, .app-header, .offline-bar, .visit-art, .deco, .panel > *:not(.sheet), dialog { display: none !important; }
+  #demo, .app-header, .offline-bar, .visit-art, .deco, .mist, .panel > *:not(.sheet), dialog { display: none !important; }
   .visit, .panel { display: block; max-width: none; min-height: 0; margin: 0; padding: 0; background: none; border: 0 !important; border-radius: 0; }
   .sheet { padding: 0; border: 0 !important; border-radius: 0; }
   .sheet + .sheet { border-top: 1px dashed #000 !important; margin-top: 14mm; padding-top: 14mm; }

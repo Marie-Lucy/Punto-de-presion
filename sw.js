@@ -1,6 +1,6 @@
 // Saves the whole app on the device so it works without internet.
 // The two version lines are written by build-sw.mjs. Run it after changing any file listed here.
-const APP_VERSION = "3a136a42f473";
+const APP_VERSION = "0ecf5baa3e05";
 const MODEL_VERSION = "07e66adcdfcb";
 
 const APP_FILES = [
@@ -15,6 +15,10 @@ const APP_FILES = [
   "img/arm-lap.webp",
   "img/arm-side.webp",
   "img/arm-table.webp",
+  "img/mist-fern.webp",
+  "img/mist-frog.webp",
+  "img/mist-heliconia.webp",
+  "img/mist-orchid.webp",
   "img/step-arm.webp",
   "img/step-battery.webp",
   "img/step-cuff.webp",
