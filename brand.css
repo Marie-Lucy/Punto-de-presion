@@ -383,10 +383,64 @@ textarea { padding: 12px; border: 1px solid var(--line-strong); border-radius: 1
   .tool-links > * { width: 100%; }
 }
 
+/* Cloud forest: branches breathe slowly, stems sway from their base, the quetzal swings its tail and blinks.
+   Only transform and opacity move, and "reduce motion" on the phone stops everything. */
+.deco { display: block; pointer-events: none; user-select: none; max-width: none; }
+@keyframes sway { from { transform: rotate(var(--from, -2deg)); } to { transform: rotate(var(--to, 2deg)); } }
+@keyframes blink { 0%, 94%, 100% { opacity: 0; } 95.5%, 97.5% { opacity: 1; } }
+
+.hero-picture { align-self: stretch; min-height: 520px; z-index: 0; }
+.quetzal { position: absolute; top: 0; right: -14%; width: min(820px, 64vw); aspect-ratio: 3 / 4; transform-origin: 0 40%; animation: sway 7s ease-in-out infinite alternate; --from: -0.7deg; --to: 0.7deg; }
+.quetzal .deco { position: absolute; inset: 0; width: 100%; height: 100%; }
+.quetzal .tail { transform-origin: 65% 51%; animation: sway 3.6s ease-in-out infinite alternate; --from: -1.6deg; --to: 2.4deg; }
+.blink { position: absolute; left: 47.6%; top: 15.7%; width: 2.9%; height: 2.3%; border-radius: 50%; background: linear-gradient(#3f8f74 20%, #1f6b55 70%, #0c2b22 84%, #2c7a62 92%); opacity: 0; animation: blink 6.5s linear infinite; }
+.hero-card { z-index: 1; }
+.hero-fern { position: absolute; left: -40px; bottom: -70px; width: 300px; transform-origin: 28% 100%; animation: sway 5.5s ease-in-out infinite alternate; }
+
+#posture { position: relative; overflow: hidden; padding-bottom: clamp(240px, 27vw, 360px); }
+#posture > .wrap { position: relative; z-index: 1; }
+.stem { position: absolute; bottom: -12px; height: clamp(210px, 25vw, 340px); width: auto; transform-origin: 40% 100%; animation: sway 6s ease-in-out infinite alternate; }
+.stem.left { left: max(4vw, calc(50vw - 520px)); }
+.stem.right { right: max(4vw, calc(50vw - 520px)); animation-duration: 7.5s; animation-delay: -3s; }
+
+.intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(24px, 5vw, 72px); align-items: center; }
+.intro h2 { font: 500 clamp(1.8rem, 3.4vw, 2.7rem)/1.1 var(--serif); font-optical-sizing: none; font-variation-settings: "opsz" 20; letter-spacing: -0.02em; margin-bottom: 14px; }
+.nature-tile { position: relative; height: clamp(240px, 32vw, 400px); border-radius: var(--r); background: linear-gradient(160deg, #c6de94, var(--green) 60%, var(--green-deep)); overflow: hidden; }
+.nature-tile .deco { position: absolute; left: -4%; top: 50%; width: 108%; margin-top: -72%; transform-origin: 0 60%; animation: sway 8s ease-in-out infinite alternate; --from: -1deg; --to: 1deg; }
+.nature-tile .heliconia { margin-top: -62%; }
+
+.visit { position: relative; }
+.visit > .panel { position: relative; z-index: 1; }
+.visit-deco { position: fixed; left: -10px; bottom: -20px; z-index: 0; width: min(560px, 46vw); transform-origin: 0 100%; animation: sway 8s ease-in-out infinite alternate; --from: -0.8deg; --to: 0.8deg; }
+.has-art .visit-deco { display: none; }
+
+@media screen and (min-width: 1081px) {
+  .visit:not(.has-art) { max-width: 1240px; }
+  .visit:not(.has-art) > .panel { max-width: 660px; margin-left: auto; }
+}
+@media (min-width: 861px) {
+  .hero-picture { position: static; }
+  .quetzal { left: -12px; right: auto; top: max(-60px, calc(40px - 5vw)); width: min(61vw, 1240px); }
+}
+@media (min-width: 2000px) { .quetzal { -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent); mask-image: linear-gradient(90deg, #000 80%, transparent); } }
+@media (max-width: 1080px) { .visit-deco { display: none; } }
+@media (max-width: 860px) {
+  .hero-picture, .hero-picture:has(.figure) { width: 100%; margin: 0; min-height: 0; height: 84vw; max-height: 560px; }
+  .quetzal { top: -11vw; left: -2%; right: auto; width: 104%; }
+  .hero { padding-top: 0; }
+  .hero-fern { display: none; }
+  .intro { grid-template-columns: minmax(0, 1fr); }
+  .nature-tile { height: 62vw; }
+  .calm .visit-deco { display: block; position: absolute; left: 0; top: 0; bottom: auto; width: 100%; height: 230px; object-fit: cover; object-position: 50% 42%; }
+  .visit.calm:not(.has-art) { padding-top: 190px; }
+}
+
 /* Sun mode: strongest contrast for outdoor use */
 .bright { --green: #fff; --green-deep: #fff; --cream: #fff; --cream-2: #e8e8e8; --forest: #000; --forest-2: #000; --ink: #000; --muted: #000; --line: #000; --line-strong: #000; --ok: #fff; }
 .bright .hero, .bright .sim-stage { background: #fff; }
-.bright .hero::before { display: none; }
+.bright .hero::before, .bright .visit-deco, .bright .hero-fern { display: none; }
+.bright .nature-tile { background: #fff; border: 2px solid #000; }
+.bright .visit.calm { padding-top: 14px; }
 .bright :is(.hero-card, .panel, .thumb, .guide-mini, .status-banner, .sheet, .badge-ok, .range-pill, dialog) { border: 2px solid #000; }
 .bright .sim-source { color: #fff; }
 .bright :is(h1, .display, .time, .sim-reading b, .guide-h) { font-weight: 600; }
@@ -395,7 +449,7 @@ textarea { padding: 12px; border: 1px solid var(--line-strong); border-radius: 1
 
 @media print {
   html, body, body.quiet { display: block; background: #fff; color: #000; font-size: 12pt; }
-  #demo, .app-header, .offline-bar, .visit-art, .panel > *:not(.sheet), dialog { display: none !important; }
+  #demo, .app-header, .offline-bar, .visit-art, .deco, .panel > *:not(.sheet), dialog { display: none !important; }
   .visit, .visit.has-art, .panel { display: block; max-width: none; min-height: 0; margin: 0; padding: 0; background: none; border: 0 !important; border-radius: 0; }
   .sheet { padding: 0; border: 0 !important; border-radius: 0; }
   .sheet + .sheet { border-top: 1px dashed #000 !important; margin-top: 14mm; padding-top: 14mm; }

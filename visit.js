@@ -77,17 +77,17 @@ function svgNode(markup, className = "") {
 }
 
 // Your own pictures go here. Write a file path to show it, and add the same path to APP_FILES in sw.js
-// (then run: node build-sw.mjs). While a name is empty, hero, table, lap and side use the drawn figure
+// (then run: node build-sw.mjs). While a name is empty, table, lap and side use the drawn figure
 // below, and the other steps show no picture.
 const ART = {
-  hero: "", table: "", lap: "", side: "", // home and arm positions
+  table: "", lap: "", side: "", // arm positions
   cuff: "", battery: "", damage: "", checked: "", // equipment check
   arm: "", back: "", legs: "", // posture, rest
 };
 const picture = (name, alt = "", className = "") => (ART[name] ? el("img", { src: ART[name], alt, className }) : null);
 const figure = (name, alt) => {
   if (ART[name]) return picture(name, alt);
-  const node = svgNode(armAngleSvg(name === "hero" ? "table" : name), "figure");
+  const node = svgNode(armAngleSvg(name), "figure");
   node.firstElementChild.setAttribute("aria-label", alt);
   return node;
 };
@@ -137,6 +137,16 @@ function armAngleSvg(pose = "table") {
     </g>
   </svg>`;
 }
+
+// Cloud-forest pictures. They only decorate, so screen readers skip them; the movement is in brand.css.
+const nature = (name, className = "") => {
+  const img = el("img", { src: `img/deco-${name}.webp`, alt: "", className: `deco ${className}`, draggable: false });
+  img.setAttribute("aria-hidden", "true");
+  return img;
+};
+const quetzal = () => el("div", { className: "quetzal" }, nature("quetzal-tail", "tail"), nature("quetzal"), el("i", { className: "blink" }));
+const tile = (name) => el("div", { className: "nature-tile" }, nature(name, name));
+const intro = (name, ...text) => el("div", { className: "intro" }, el("div", {}, text), tile(name));
 
 // Lilac star and lime stamp: small paper-sticker accents.
 function burst(big, small) {
@@ -269,7 +279,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && lockWanted && !lock) acquireLock();
 });
 
-function screen({ voice = "", voiceText = "", step = 0, part = "", title = "", back = null, end = step > 0, wide = false, art = "", rerender = null }, ...content) {
+function screen({ voice = "", voiceText = "", step = 0, part = "", title = "", back = null, end = step > 0, wide = false, art = "", calm = "", rerender = null }, ...content) {
   clearInterval(timer);
   releaseLock();
   dialog?.remove(); dialog = null;
@@ -295,7 +305,8 @@ function screen({ voice = "", voiceText = "", step = 0, part = "", title = "", b
     ...content.flat(),
   ].filter(Boolean);
   if (wide) app.replaceChildren(...parts);
-  else app.replaceChildren(el("div", { className: `visit${ART[art] ? " has-art" : ""}` },
+  else app.replaceChildren(el("div", { className: `visit${ART[art] ? " has-art" : ""}${calm ? " calm" : ""}` },
+    nature(calm || "frog", "visit-deco"),
     ART[art] ? el("div", { className: "visit-art", ariaHidden: "true" }, picture(art)) : null,
     el("div", { className: "panel" }, parts)));
 
@@ -421,13 +432,13 @@ function communityHub() {
       el("a", { href: "camera.html", className: "btn sec", textContent: t().home.cameraBench }),
       stats.visits > 0 ? button(h.resetStats, () => { memory.set(STATS, null); start(); }, "plain") : null));
 
-  return el("div", {}, el("h2", { textContent: h.title }), para(h.subtitle, "small"), statusBanner, kpis, tools);
+  return el("div", {}, intro("frog", el("h2", { textContent: h.title }), para(h.subtitle)), statusBanner, kpis, tools);
 }
 
 function evidencePanel() {
   const e = t().evidence;
   return el("div", {},
-    el("h2", { textContent: e.title }),
+    intro("orchid-branch", el("h2", { textContent: e.title })),
     el("div", { className: "evidence-grid" },
       e.cards.map((item) => el("div", { className: "evidence-card" },
         el("h3", { textContent: item.title }),
@@ -468,8 +479,7 @@ function offlineGuidePanel() {
       para(p.desc, "small"))));
 
   return el("div", { className: "guide-wrap" },
-    el("h2", { textContent: g.title }),
-    para(g.subtitle, "small"),
+    intro("heliconia", el("h2", { textContent: g.title }), para(g.subtitle)),
 
     el("section", { className: "guide-section" },
       el("h3", { className: "guide-h", textContent: g.secErrors }),
@@ -516,7 +526,8 @@ function start() {
     el("span", { textContent: h.ctaTime }), el("span", { textContent: h.ctaStart }));
 
   const heroSection = el("section", { className: "hero" },
-    el("div", { className: "hero-picture" }, figure("hero", h.heroAlt)),
+    el("div", { className: "hero-picture" }, quetzal()),
+    nature("fern", "hero-fern"),
     el("div", { className: "hero-card" },
       stamp(h.stamp),
       el("h1", { tabIndex: -1 }, h.titleTop, " ", el("em", { textContent: h.titleMain }), " ", el("span", { textContent: h.titleEnd })),
@@ -533,7 +544,8 @@ function start() {
   const posture = el("section", { className: "band forest", id: "posture" },
     el("div", { className: "wrap" },
       armsSimulator(),
-      button(h.hwBtn, () => armCamera(1, {}, { standalone: true }), "line")));
+      button(h.hwBtn, () => armCamera(1, {}, { standalone: true }), "line")),
+    nature("orchid-white", "stem left"), nature("orchid-lilac", "stem right"));
 
   const tabContent = el("div", {});
   const tabDefs = [
@@ -660,7 +672,7 @@ function rest(startedAt = 0) {
 
   if (!startedAt) {
     return screen({
-      voice: "rest", voiceText: [r.intro, ...r.prepare].join(" "), step: 2, title: r.title, art: "back", back: safeBack, rerender: () => rest(),
+      voice: "rest", voiceText: [r.intro, ...r.prepare].join(" "), step: 2, title: r.title, art: "back", calm: "orchid-branch", back: safeBack, rerender: () => rest(),
     },
     para(r.intro),
     el("ul", { className: "prep" }, r.prepare.map((line) => el("li", { textContent: line }))),
@@ -670,7 +682,7 @@ function rest(startedAt = 0) {
   // The start time is passed along, so changing the language does not restart the rest.
   const ring = timerRing("");
   screen({
-    voice: "resting", voiceText: r.restingLead, step: 2, title: r.title, art: "back", back: safeBack, rerender: () => rest(startedAt),
+    voice: "resting", voiceText: r.restingLead, step: 2, title: r.title, art: "back", calm: "orchid-branch", back: safeBack, rerender: () => rest(startedAt),
   },
   para(r.restingLead),
   ring.wrap,
@@ -930,6 +942,7 @@ function gap(startedAt = Date.now()) {
     step: 4,
     title: g.title,
     art: "back",
+    calm: "heliconia",
     rerender: () => gap(startedAt),
   }, para(g.lead), ring.wrap);
   countdown(seconds(GAP_SECONDS), ring.box, ring.arc, () => positionCheck(2, {}), startedAt);

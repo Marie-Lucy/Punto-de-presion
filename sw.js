@@ -1,6 +1,6 @@
 // Saves the whole app on the device so it works without internet.
 // The two version lines are written by build-sw.mjs. Run it after changing any file listed here.
-const APP_VERSION = "24406db1e5a0";
+const APP_VERSION = "2b00e0464eee";
 const MODEL_VERSION = "07e66adcdfcb";
 
 const APP_FILES = [
@@ -12,6 +12,14 @@ const APP_FILES = [
   "audio/legs.mp3", "audio/fix-arm.mp3", "audio/fix-back.mp3", "audio/fix-legs.mp3", "audio/measure.mp3",
   "audio/gap.mp3", "audio/sheet.mp3", "audio/camera.mp3", "audio/low.mp3", "audio/high.mp3",
   "audio/good.mp3", "audio/unclear.mp3",
+  "img/deco-fern.webp",
+  "img/deco-frog.webp",
+  "img/deco-heliconia.webp",
+  "img/deco-orchid-branch.webp",
+  "img/deco-orchid-lilac.webp",
+  "img/deco-orchid-white.webp",
+  "img/deco-quetzal-tail.webp",
+  "img/deco-quetzal.webp",
   "fonts/bodoni-moda-latin-opsz-italic.woff2",
   "fonts/bodoni-moda-latin-opsz-normal.woff2",
   "fonts/hanken-grotesk-latin-wght-normal.woff2",

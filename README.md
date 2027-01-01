@@ -22,7 +22,7 @@ In rural areas where a shared cuff or community monitor is the only accessible s
 - **Zero-Network Privacy & Offline Reliability**: Strict `Content-Security-Policy` blocks all external requests (including MediaPipe telemetry). All code, MediaPipe WASM/model (~20 MB), SVG illustrations, and voice prompts run 100% on-device.
 
 ## Visual Design
-Fresh green, cream cards, lime primary actions and lilac accents. Large titles use Bodoni Moda; everything people must read uses Hanken Grotesk. Both fonts are bundled in `fonts/` (SIL Open Font License) so they work offline. The arm-position figure is drawn in `visit.js`; to use your own pictures, fill in the `ART` list there.
+Fresh green, cream cards, lime primary actions and lilac accents. Large titles use Bodoni Moda; everything people must read uses Hanken Grotesk. Both fonts are bundled in `fonts/` (SIL Open Font License) so they work offline. Cloud-forest pictures (`img/deco-*.webp`) move gently and stop when the phone asks for reduced motion. The arm-position figure is drawn in `visit.js`; to use your own pictures, fill in the `ART` list there.
 
 ## Camera Benchmark (`camera.html`)
 `camera.html` provides a 20-trial shuffled validation protocol (10 heart-level vs. 10 low-arm trials) with CSV export to calibrate the arm-drop threshold on real low-end Android phones.
