@@ -158,6 +158,11 @@ button.chip-btn.demo-chip { border-color: var(--ink); }
 .sim-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 6vw, 88px); align-items: center; }
 .sim-picture { position: relative; padding: 0 0 26px 26px; }
 .sim-stage { position: relative; aspect-ratio: 1 / 1.05; border-radius: var(--r); background: linear-gradient(160deg, #c6de94, var(--green) 60%, var(--green-deep)); overflow: hidden; }
+.figure svg { display: block; width: 100%; height: auto; }
+.hero-picture:has(.figure) { align-self: center; }
+.sim-picture:has(.figure) { padding: 0; }
+.sim-stage:has(.figure) { aspect-ratio: auto; display: grid; place-items: center; padding: clamp(20px, 4vw, 48px) 5%; }
+.sim-stage .figure { width: 100%; }
 .sim-stage img { position: absolute; inset: 8% 6%; width: 88%; height: 84%; object-fit: contain; object-position: 50% 80%; }
 .sim-bubble { position: absolute; left: 0; bottom: 0; display: grid; place-content: center; justify-items: center; width: 132px; height: 132px; border-radius: 50%; background: var(--lilac); color: var(--ink); }
 .sim-bubble[data-pose="table"] { background: var(--lime); }
@@ -237,7 +242,7 @@ details[open] > summary::after { content: "−"; }
 
 .check-list { display: grid; }
 .check-row { display: grid; gap: 12px; padding: 18px 0; border-top: 1px solid var(--line-strong); }
-.check-head { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px; align-items: center; }
+.check-head:has(.thumb) { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px; align-items: center; }
 .thumb { width: 104px; height: 92px; padding: 7px; object-fit: contain; border-radius: 16px; background: var(--green); transition: background 0.2s; }
 .check-row.ok .thumb { background: var(--lime); }
 .check-row.issue .thumb { background: var(--warn); }
@@ -339,6 +344,7 @@ textarea { padding: 12px; border: 1px solid var(--line-strong); border-radius: 1
 @media (max-width: 860px) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; padding: 20px 0 0; }
   .hero-picture { width: min(88%, 460px); margin: 0 auto -18px; }
+  .hero-picture:has(.figure) { margin-bottom: 8px; }
   .hero-card { padding: 30px var(--gutter) 24px; border-radius: 40px 40px 0 0; }
   .stamp { top: -46px; right: 14px; width: 112px; height: 112px; }
   .emergency { flex-direction: column; align-items: stretch; }
@@ -366,7 +372,7 @@ textarea { padding: 12px; border: 1px solid var(--line-strong); border-radius: 1
   .sim-picture { padding: 0 0 20px; }
   .sim-bubble { left: auto; right: 12px; width: 108px; height: 108px; }
   .sim-bubble b { font-size: 2.3rem; }
-  .check-head { grid-template-columns: 88px minmax(0, 1fr); gap: 14px; }
+  .check-head:has(.thumb) { grid-template-columns: 88px minmax(0, 1fr); gap: 14px; }
   .thumb { width: 88px; height: 84px; }
   .dock:has(> :nth-child(2)) { flex-direction: column-reverse; gap: 10px; }
   .dock:has(> :nth-child(2)) > * { flex: none; }

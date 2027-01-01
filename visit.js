@@ -76,12 +76,67 @@ function svgNode(markup, className = "") {
   return wrap;
 }
 
+// Your own pictures go here. Write a file path to show it, and add the same path to APP_FILES in sw.js
+// (then run: node build-sw.mjs). While a name is empty, hero, table, lap and side use the drawn figure
+// below, and the other steps show no picture.
 const ART = {
-  cuff: "img/cut-ask-cuff.webp", battery: "img/cut-ask-battery.webp", damage: "img/cut-ask-damage.webp", checked: "img/cut-ask-checked.webp",
-  arm: "img/cut-ask-arm.webp", back: "img/cut-ask-back.webp", legs: "img/cut-ask-legs.webp",
-  table: "img/cut-ask-arm.webp", lap: "img/cut-lesson-lap.webp", side: "img/cut-lesson-side.webp", hero: "img/cut-hero.webp",
+  hero: "", table: "", lap: "", side: "", // home and arm positions
+  cuff: "", battery: "", damage: "", checked: "", // equipment check
+  arm: "", back: "", legs: "", // posture, rest
 };
-const picture = (name, alt = "", className = "") => el("img", { src: ART[name], alt, className });
+const picture = (name, alt = "", className = "") => (ART[name] ? el("img", { src: ART[name], alt, className }) : null);
+const figure = (name, alt) => {
+  if (ART[name]) return picture(name, alt);
+  const node = svgNode(armAngleSvg(name === "hero" ? "table" : name), "figure");
+  node.firstElementChild.setAttribute("aria-label", alt);
+  return node;
+};
+
+// Editorial minimalist arm-angle visualizer (Clue / Headspace aesthetic — zero clay cartoons)
+function armAngleSvg(pose = "table") {
+  const cfg = {
+    table: { elbow: [152, 114], wrist: [226, 112], cuff: [130, 95], rot: -34, accent: "#257a5e", pill: "0 mmHg", tableOp: 1 },
+    lap:   { elbow: [136, 136], wrist: [204, 150], cuff: [122, 106], rot: -15, accent: "#d97706", pill: "+3.9 mmHg", tableOp: 0.2 },
+    side:  { elbow: [110, 146], wrist: [110, 198], cuff: [109, 111], rot: 0,   accent: "#e55b46", pill: "+6.5 mmHg", tableOp: 0.2 },
+  }[pose] || {};
+  const heartY = 95;
+  return `<svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${pose}">
+    <!-- Soft organic backdrop blobs -->
+    <circle cx="88" cy="112" r="76" fill="#ffffff" opacity="0.72"/>
+    <circle cx="242" cy="84" r="52" fill="${cfg.accent}" opacity="0.09"/>
+    <!-- Heart level dashed reference -->
+    <line x1="34" y1="${heartY}" x2="294" y2="${heartY}" stroke="${cfg.accent}" stroke-width="2" stroke-dasharray="5 5" opacity="0.8"/>
+    <g transform="translate(26, ${heartY - 12})">
+      <circle cx="12" cy="12" r="11" fill="#ffffff" stroke="${cfg.accent}" stroke-width="1.8"/>
+      <path d="M12 16.4S7.2 13.3 7.2 10.2c0-1.6 1.2-2.6 2.6-2.6 1 0 1.8.5 2.2 1.3.4-.8 1.2-1.3 2.2-1.3 1.4 0 2.6 1 2.6 2.6 0 3.1-4.8 6.2-4.8 6.2z" fill="${cfg.accent}"/>
+    </g>
+    <!-- Minimalist table line -->
+    <g opacity="${cfg.tableOp}">
+      <line x1="176" y1="124" x2="286" y2="124" stroke="#c8bdb0" stroke-width="6" stroke-linecap="round"/>
+      <rect x="234" y="101" width="38" height="20" rx="6" fill="#ffffff" stroke="#1e1916" stroke-width="2"/>
+      <circle cx="261" cy="111" r="3.2" fill="#e55b46"/>
+    </g>
+    <!-- Editorial silhouette: head + torso -->
+    <circle cx="108" cy="40" r="19" fill="#e5c7b2"/>
+    <path d="M84 74 C84 62 132 62 132 74 L132 160 C132 172 84 172 84 160 Z" fill="#1e1916"/>
+    <!-- Arm line (shoulder -> elbow -> wrist) -->
+    <path d="M108 78 L${cfg.elbow[0]} ${cfg.elbow[1]} L${cfg.wrist[0]} ${cfg.wrist[1]}" fill="none" stroke="#e5c7b2" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Cuff band -->
+    <g transform="translate(${cfg.cuff[0]}, ${cfg.cuff[1]}) rotate(${cfg.rot})">
+      <rect x="-11" y="-13" width="22" height="26" rx="6" fill="#ffffff" stroke="${cfg.accent}" stroke-width="2.5"/>
+      <line x1="-11" y1="0" x2="11" y2="0" stroke="${cfg.accent}" stroke-width="3"/>
+    </g>
+    <!-- Pose joint nodes (MediaPipe cue) -->
+    <circle cx="108" cy="78" r="4" fill="#6849b8"/>
+    <circle cx="${cfg.elbow[0]}" cy="${cfg.elbow[1]}" r="4" fill="#6849b8"/>
+    <circle cx="108" cy="156" r="4" fill="#6849b8"/>
+    <!-- Delta pill -->
+    <g transform="translate(198, 22)">
+      <rect width="98" height="28" rx="14" fill="${cfg.accent}"/>
+      <text x="49" y="18.5" text-anchor="middle" fill="#ffffff" font-family="-apple-system,sans-serif" font-size="12" font-weight="700">${cfg.pill}</text>
+    </g>
+  </svg>`;
+}
 
 // Lilac star and lime stamp: small paper-sticker accents.
 function burst(big, small) {
@@ -240,8 +295,8 @@ function screen({ voice = "", voiceText = "", step = 0, part = "", title = "", b
     ...content.flat(),
   ].filter(Boolean);
   if (wide) app.replaceChildren(...parts);
-  else app.replaceChildren(el("div", { className: `visit${art ? " has-art" : ""}` },
-    art ? el("div", { className: "visit-art", ariaHidden: "true" }, picture(art)) : null,
+  else app.replaceChildren(el("div", { className: `visit${ART[art] ? " has-art" : ""}` },
+    ART[art] ? el("div", { className: "visit-art", ariaHidden: "true" }, picture(art)) : null,
     el("div", { className: "panel" }, parts)));
 
   scrollTo(0, 0);
@@ -303,7 +358,8 @@ function armsSimulator({ heading = true } = {}) {
     const copy = s.positions[pose];
     if (stage.dataset.pose !== pose) {
       stage.dataset.pose = pose;
-      stage.replaceChildren(picture(pose, copy.name));
+      stage.replaceChildren(figure(pose, copy.name));
+      bubble.hidden = !ART[pose]; // the drawn figure already shows the number
     }
     name.textContent = copy.name;
     detail.textContent = copy.detail;
@@ -460,7 +516,7 @@ function start() {
     el("span", { textContent: h.ctaTime }), el("span", { textContent: h.ctaStart }));
 
   const heroSection = el("section", { className: "hero" },
-    el("div", { className: "hero-picture" }, picture("hero", h.heroAlt)),
+    el("div", { className: "hero-picture" }, figure("hero", h.heroAlt)),
     el("div", { className: "hero-card" },
       stamp(h.stamp),
       el("h1", { tabIndex: -1 }, h.titleTop, " ", el("em", { textContent: h.titleMain }), " ", el("span", { textContent: h.titleEnd })),
