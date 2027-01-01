@@ -157,14 +157,10 @@ button.chip-btn.demo-chip { border-color: var(--ink); }
 .burst small { font: 500 max(0.12em, 9px)/1.1 var(--sans); max-width: 6em; }
 .sim-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 6vw, 88px); align-items: center; }
 .sim-picture { position: relative; padding: 0 0 26px 26px; }
-.sim-stage { position: relative; aspect-ratio: 1 / 1.05; border-radius: var(--r); background: linear-gradient(160deg, #c6de94, var(--green) 60%, var(--green-deep)); overflow: hidden; }
-.figure svg { display: block; width: 100%; height: auto; }
-.hero-picture:has(.figure) { align-self: center; }
-.sim-picture:has(.figure) { padding: 0; }
-.sim-stage:has(.figure) { aspect-ratio: auto; display: grid; place-items: center; padding: clamp(20px, 4vw, 48px) 5%; }
-.sim-stage .figure { width: 100%; }
-.sim-stage img { position: absolute; inset: 8% 6%; width: 88%; height: 84%; object-fit: contain; object-position: 50% 80%; }
-.sim-bubble { position: absolute; left: 0; bottom: 0; display: grid; place-content: center; justify-items: center; width: 132px; height: 132px; border-radius: 50%; background: var(--lilac); color: var(--ink); }
+.sim-stage { position: relative; aspect-ratio: 1; border-radius: var(--r); background: #f5dfae; overflow: hidden; }
+.sim-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0s 0.4s; }
+.sim-stage img.on { z-index: 1; opacity: 1; transition: opacity 0.4s ease; }
+.sim-bubble { position: absolute; z-index: 2; left: 0; bottom: 0; display: grid; place-content: center; justify-items: center; width: 132px; height: 132px; border-radius: 50%; background: var(--lilac); color: var(--ink); }
 .sim-bubble[data-pose="table"] { background: var(--lime); }
 .sim-bubble b { font: 600 2.6rem/1 var(--sans); letter-spacing: -0.04em; }
 .sim-bubble small { font-weight: 500; }
@@ -182,7 +178,6 @@ button.chip-btn.demo-chip { border-color: var(--ink); }
 .sim-source { font-size: 0.94rem; color: #cfcfb8; }
 .inset { container-type: inline-size; margin-top: 12px; padding: 28px clamp(18px, 4vw, 32px); border-radius: var(--r); display: grid; gap: 22px; }
 .inset .sim-layout { grid-template-columns: 1fr; gap: 24px; }
-.inset .sim-stage { aspect-ratio: 4 / 3; }
 .inset .pills { justify-content: flex-start; gap: 8px; }
 .inset .pills button { padding: 8px 16px; }
 
@@ -344,7 +339,6 @@ textarea { padding: 12px; border: 1px solid var(--line-strong); border-radius: 1
 @media (max-width: 860px) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; padding: 20px 0 0; }
   .hero-picture { width: min(88%, 460px); margin: 0 auto -18px; }
-  .hero-picture:has(.figure) { margin-bottom: 8px; }
   .hero-card { padding: 30px var(--gutter) 24px; border-radius: 40px 40px 0 0; }
   .stamp { top: -46px; right: 14px; width: 112px; height: 112px; }
   .emergency { flex-direction: column; align-items: stretch; }
@@ -370,7 +364,7 @@ textarea { padding: 12px; border: 1px solid var(--line-strong); border-radius: 1
   .pills { gap: 8px; }
   .pills button, .inset .pills button { padding: 8px 13px; font-size: 0.97rem; }
   .sim-picture { padding: 0 0 20px; }
-  .sim-bubble { left: auto; right: 12px; width: 108px; height: 108px; }
+  .sim-bubble { width: 104px; height: 104px; left: 10px; }
   .sim-bubble b { font-size: 2.3rem; }
   .check-head:has(.thumb) { grid-template-columns: 88px minmax(0, 1fr); gap: 14px; }
   .thumb { width: 88px; height: 84px; }
@@ -425,7 +419,7 @@ textarea { padding: 12px; border: 1px solid var(--line-strong); border-radius: 1
 @media (min-width: 2000px) { .quetzal { -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent); mask-image: linear-gradient(90deg, #000 80%, transparent); } }
 @media (max-width: 1080px) { .visit-deco { display: none; } }
 @media (max-width: 860px) {
-  .hero-picture, .hero-picture:has(.figure) { width: 100%; margin: 0; min-height: 0; height: 84vw; max-height: 560px; }
+  .hero-picture { width: 100%; margin: 0; min-height: 0; height: 84vw; max-height: 560px; }
   .quetzal { top: -11vw; left: -2%; right: auto; width: 104%; }
   .hero { padding-top: 0; }
   .hero-fern { display: none; }
