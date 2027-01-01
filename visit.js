@@ -15,14 +15,14 @@ const demoBannerEl = document.getElementById("demo");
 const params = new URLSearchParams(location.search);
 let demo = params.has("demo");
 let lang = detectLang();
-let activeHomeTab = "simulator";
+let activeHomeTab = "guide";
 
 const seconds = (s) => (demo ? 5 : s);
 const t = () => COPY[lang];
 
 // Patient readings stay strictly in RAM and are wiped on finish.
 let visit, timer, lock, lockWanted = false, dialog, closeCamera;
-let currentRerender = null;
+let currentRerender = null, inVisit = false;
 let spoken = { name: "", text: "" };
 
 const memory = {
@@ -51,8 +51,21 @@ function el(tag, props = {}, ...children) {
   node.append(...children.flat(Infinity).filter((c) => c !== null && c !== undefined && c !== false));
   return node;
 }
-const button = (text, onclick, className = "") => el("button", { type: "button", textContent: text, onclick, className });
+const button = (text, onclick, className = "", pressed = null) => {
+  const node = el("button", { type: "button", textContent: text, onclick, className });
+  if (pressed !== null) node.setAttribute("aria-pressed", String(pressed));
+  return node;
+};
 const para = (text, className = "") => el("p", { textContent: text, className });
+// Answering a question redraws its list; this returns keyboard focus to the same button.
+function keepFocus(list) {
+  const original = list.replaceChildren.bind(list);
+  list.replaceChildren = (...rows) => {
+    const at = [...list.querySelectorAll("button")].indexOf(document.activeElement);
+    original(...rows);
+    if (at >= 0) list.querySelectorAll("button")[at]?.focus({ preventScroll: true });
+  };
+}
 const card = (...content) => el("div", { className: "card" }, content);
 const dock = (...buttons) => el("div", { className: "dock" }, buttons);
 
@@ -63,50 +76,29 @@ function svgNode(markup, className = "") {
   return wrap;
 }
 
-// Editorial minimalist arm-angle visualizer (Clue / Headspace aesthetic — zero clay cartoons)
-function armAngleSvg(pose = "table") {
-  const cfg = {
-    table: { elbow: [152, 114], wrist: [226, 112], cuff: [130, 95], rot: -34, accent: "#257a5e", pill: "0 mmHg", tableOp: 1 },
-    lap:   { elbow: [136, 136], wrist: [204, 150], cuff: [122, 106], rot: -15, accent: "#d97706", pill: "+3.9 mmHg", tableOp: 0.2 },
-    side:  { elbow: [110, 146], wrist: [110, 198], cuff: [109, 111], rot: 0,   accent: "#e55b46", pill: "+6.5 mmHg", tableOp: 0.2 },
-  }[pose] || {};
-  const heartY = 95;
-  return `<svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${pose}">
-    <!-- Soft organic backdrop blobs -->
-    <circle cx="88" cy="112" r="76" fill="#ffffff" opacity="0.72"/>
-    <circle cx="242" cy="84" r="52" fill="${cfg.accent}" opacity="0.09"/>
-    <!-- Heart level dashed reference -->
-    <line x1="34" y1="${heartY}" x2="294" y2="${heartY}" stroke="${cfg.accent}" stroke-width="2" stroke-dasharray="5 5" opacity="0.8"/>
-    <g transform="translate(26, ${heartY - 12})">
-      <circle cx="12" cy="12" r="11" fill="#ffffff" stroke="${cfg.accent}" stroke-width="1.8"/>
-      <path d="M12 16.4S7.2 13.3 7.2 10.2c0-1.6 1.2-2.6 2.6-2.6 1 0 1.8.5 2.2 1.3.4-.8 1.2-1.3 2.2-1.3 1.4 0 2.6 1 2.6 2.6 0 3.1-4.8 6.2-4.8 6.2z" fill="${cfg.accent}"/>
-    </g>
-    <!-- Minimalist table line -->
-    <g opacity="${cfg.tableOp}">
-      <line x1="176" y1="124" x2="286" y2="124" stroke="#c8bdb0" stroke-width="6" stroke-linecap="round"/>
-      <rect x="234" y="101" width="38" height="20" rx="6" fill="#ffffff" stroke="#1e1916" stroke-width="2"/>
-      <circle cx="261" cy="111" r="3.2" fill="#e55b46"/>
-    </g>
-    <!-- Editorial silhouette: head + torso -->
-    <circle cx="108" cy="40" r="19" fill="#e5c7b2"/>
-    <path d="M84 74 C84 62 132 62 132 74 L132 160 C132 172 84 172 84 160 Z" fill="#1e1916"/>
-    <!-- Arm line (shoulder -> elbow -> wrist) -->
-    <path d="M108 78 L${cfg.elbow[0]} ${cfg.elbow[1]} L${cfg.wrist[0]} ${cfg.wrist[1]}" fill="none" stroke="#e5c7b2" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
-    <!-- Cuff band -->
-    <g transform="translate(${cfg.cuff[0]}, ${cfg.cuff[1]}) rotate(${cfg.rot})">
-      <rect x="-11" y="-13" width="22" height="26" rx="6" fill="#ffffff" stroke="${cfg.accent}" stroke-width="2.5"/>
-      <line x1="-11" y1="0" x2="11" y2="0" stroke="${cfg.accent}" stroke-width="3"/>
-    </g>
-    <!-- Pose joint nodes (MediaPipe cue) -->
-    <circle cx="108" cy="78" r="4" fill="#6849b8"/>
-    <circle cx="${cfg.elbow[0]}" cy="${cfg.elbow[1]}" r="4" fill="#6849b8"/>
-    <circle cx="108" cy="156" r="4" fill="#6849b8"/>
-    <!-- Delta pill -->
-    <g transform="translate(198, 22)">
-      <rect width="98" height="28" rx="14" fill="${cfg.accent}"/>
-      <text x="49" y="18.5" text-anchor="middle" fill="#ffffff" font-family="-apple-system,sans-serif" font-size="12" font-weight="700">${cfg.pill}</text>
-    </g>
-  </svg>`;
+const ART = {
+  cuff: "img/cut-ask-cuff.webp", battery: "img/cut-ask-battery.webp", damage: "img/cut-ask-damage.webp", checked: "img/cut-ask-checked.webp",
+  arm: "img/cut-ask-arm.webp", back: "img/cut-ask-back.webp", legs: "img/cut-ask-legs.webp",
+  table: "img/cut-ask-arm.webp", lap: "img/cut-lesson-lap.webp", side: "img/cut-lesson-side.webp", hero: "img/cut-hero.webp",
+};
+const picture = (name, alt = "", className = "") => el("img", { src: ART[name], alt, className });
+
+// Lilac star and lime stamp: small paper-sticker accents.
+function burst(big, small) {
+  const pts = Array.from({ length: 36 }, (_, i) => {
+    const a = (i * Math.PI) / 18, q = i % 2 ? 41 : 50;
+    return `${(50 + q * Math.sin(a)).toFixed(1)},${(50 - q * Math.cos(a)).toFixed(1)}`;
+  }).join(" ");
+  const node = svgNode(`<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${pts}"/></svg>`, "burst");
+  node.append(el("span", {}, el("b", { textContent: big }), el("small", { textContent: small })));
+  return node;
+}
+function stamp(text) {
+  const node = svgNode(`<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="59"/><path id="stamp-ring" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1 -90 0" fill="none"/><text textLength="276"><textPath></textPath></text></svg><svg class="stamp-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/><path d="M8 11.5h2l1.2-2 1.6 4 1-2H16"/></svg>`, "stamp");
+  node.querySelector("textPath").setAttribute("href", "#stamp-ring");
+  node.querySelector("textPath").textContent = text;
+  node.setAttribute("aria-hidden", "true");
+  return node;
 }
 
 function renderHeader() {
@@ -122,13 +114,13 @@ function renderHeader() {
   const brandBtn = el("button", {
     type: "button",
     className: "brand-mark",
-    onclick: () => (visit?.readings?.length ? endVisit() : start()),
+    onclick: () => (inVisit || visit?.readings?.length ? endVisit() : start()),
   }, svgNode(logoSvg, "brand-icon"), el("span", { className: "brand-name", textContent: c.brand }));
 
   const demoBtn = el("button", {
     type: "button",
     className: `chip-btn demo-chip${demo ? " active" : ""}`,
-    onclick: () => { demo = !demo; renderHeader(); currentRerender?.(); },
+    onclick: () => { demo = !demo; if (demo) visit.demo = true; renderHeader(); currentRerender?.(); },
   }, el("span", { className: "hide-xs", textContent: demo ? c.demoOn : c.demoOff }),
      el("span", { className: "only-xs", textContent: "Demo" }));
   demoBtn.setAttribute("aria-label", demo ? c.demoOn : c.demoOff);
@@ -165,10 +157,23 @@ function renderHeader() {
   }, "chip-btn");
   langBtn.setAttribute("aria-label", c.langLabel);
 
+  const nav = el("nav", { className: "header-nav" },
+    [["simulator", c.home.tabSimulator], ["guide", c.home.tabGuide], ["hub", c.home.tabHub], ["evidence", c.home.tabEvidence]]
+      .map(([id, label]) => button(label, () => goTo(id), "nav-link")));
+  nav.setAttribute("aria-label", c.home.nav);
+
   headerEl.replaceChildren(
     el("div", { className: "header-inner" },
+      nav,
       brandBtn,
       el("div", { className: "header-tools" }, demoBtn, voiceBtn, brightBtn, langBtn)));
+}
+
+// Home sections reached from the header.
+function goTo(id) {
+  if (id !== "simulator") { activeHomeTab = id; document.dispatchEvent(new Event("hometab")); }
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.getElementById(id === "simulator" ? "posture" : "learn")?.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
 }
 
 function confirmModal(title, text, yes, no, action) {
@@ -209,7 +214,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && lockWanted && !lock) acquireLock();
 });
 
-function screen({ voice = "", voiceText = "", step = 0, part = "", title = "", back = null, end = step > 0, wide = false, rerender = null }, ...content) {
+function screen({ voice = "", voiceText = "", step = 0, part = "", title = "", back = null, end = step > 0, wide = false, art = "", rerender = null }, ...content) {
   clearInterval(timer);
   releaseLock();
   dialog?.remove(); dialog = null;
@@ -217,29 +222,33 @@ function screen({ voice = "", voiceText = "", step = 0, part = "", title = "", b
   currentRerender = rerender;
   voice ? speak(voice, voiceText) : hush();
 
-  document.body.classList.toggle("quiet", step > 0);
-  app.classList.toggle("narrow", !wide);
+  inVisit = step > 0;
+  document.body.classList.toggle("quiet", !wide);
+  document.body.classList.toggle("home", wide);
 
   const bar = el("span", { className: "bar" }, [1, 2, 3, 4, 5].map((n) => el("i", { className: n <= step ? "on" : "" })));
   bar.setAttribute("aria-hidden", "true");
   const c = t();
   const h1 = title ? el("h1", { textContent: title, tabIndex: -1 }) : null;
 
-  app.replaceChildren(...[
+  const parts = [
     back || end ? el("nav", { className: "step-nav" },
       back ? button(c.back, back, "plain") : el("span"),
       end ? button(c.endVisit, endVisit, "plain") : null) : null,
-    step ? el("div", {}, bar, el("p", { className: "step-label", textContent: c.stepOf(step, part) })) : null,
+    step ? el("div", { className: "progress" }, bar, el("p", { className: "step-label", textContent: c.stepOf(step, part) })) : null,
     h1,
     ...content.flat(),
-  ].filter(Boolean));
+  ].filter(Boolean);
+  if (wide) app.replaceChildren(...parts);
+  else app.replaceChildren(el("div", { className: `visit${art ? " has-art" : ""}` },
+    art ? el("div", { className: "visit-art", ariaHidden: "true" }, picture(art)) : null,
+    el("div", { className: "panel" }, parts)));
 
   scrollTo(0, 0);
   h1?.focus({ preventScroll: true });
 }
 
-function countdown(total, box, arcEl, done) {
-  const from = Date.now();
+function countdown(total, box, arcEl, done, from = Date.now()) {
   const circumference = 2 * Math.PI * 86;
   if (arcEl) {
     arcEl.style.strokeDasharray = String(circumference);
@@ -269,113 +278,65 @@ function timerRing(initialText) {
   return { wrap, box, arc: wrap.querySelector(".timer-arc") };
 }
 
-// Interactive Hero Widget (live posture preview right above the fold)
-function heroWidget() {
-  const h = t().home;
+// Arm positions compared in the ARMS trial (JAMA Internal Medicine 2024), with example values to move.
+function armsSimulator({ heading = true } = {}) {
   const s = t().simulator;
-  let pose = "table";
-
-  const visual = el("div", { className: "hw-visual" });
-  const readout = el("div", { className: "hw-readout" });
-  const pills = el("div", { className: "hw-pills" },
-    LESSON.map((l) => button(s.positions[l.id].name, () => { pose = l.id; sync(); })));
-
-  function sync() {
-    [...pills.children].forEach((b, i) => b.setAttribute("aria-pressed", String(LESSON[i].id === pose)));
-    visual.innerHTML = armAngleSvg(pose);
-    const proj = simulateArmError(124, 78, pose);
-    readout.className = `hw-readout${pose === "side" ? " danger" : pose === "lap" ? " warn" : ""}`;
-    readout.replaceChildren(
-      el("span", { className: "hw-bp", textContent: `${proj.sys.toFixed(0)}/${proj.dia.toFixed(0)} mmHg` }),
-      el("span", { className: "hw-shift", textContent: s.positions[pose].tag }));
-  }
-  sync();
-
-  return el("div", { className: "hero-widget" },
-    el("div", { className: "hw-top" },
-      el("span", { className: "hw-tag", textContent: h.hwTag }),
-      el("span", { className: "hw-live", textContent: h.hwLive })),
-    el("h3", { textContent: h.hwTitle, style: "margin-bottom:10px" }),
-    visual,
-    pills,
-    readout,
-    button(h.hwBtn, () => armCamera(1, {}, { standalone: true }), "ai-cta"));
-}
-
-// Interactive ARMS Trial Simulator (JAMA Internal Medicine 2024)
-function armsSimulator() {
-  const s = t().simulator;
-  let baseSys = 126, baseDia = 78, pose = "table";
+  let baseSys = 126, baseDia = 78, pose = "side";
 
   const stage = el("div", { className: "sim-stage" });
-  const sysOut = el("output", { textContent: `${baseSys} mmHg` });
-  const diaOut = el("output", { textContent: `${baseDia} mmHg` });
+  const bubble = el("div", { className: "sim-bubble" });
+  const sysOut = el("output"), diaOut = el("output");
   const sysInput = el("input", { type: "range", min: 95, max: 165, value: baseSys });
   const diaInput = el("input", { type: "range", min: 60, max: 105, value: baseDia });
+  const name = el("h3", { className: "sim-name" });
+  const detail = para("", "sim-detail");
+  const reading = el("p", { className: "sim-reading" });
+  const note = para("", "sim-note");
+  const star = burst("", s.burstLabel);
 
-  const readout = el("div", { className: "sim-readout" });
-  const detailText = para("", "small");
-  const warnText = para("", "small");
-  const chart = el("div", { className: "bar-chart" });
-
-  const poseTabs = el("div", { className: "seg-tabs", style: "margin:0 0 12px" },
+  const tabs = el("div", { className: "pills" },
     LESSON.map((l) => button(s.positions[l.id].name, () => { pose = l.id; update(); })));
 
   function update() {
-    [...poseTabs.children].forEach((b, i) => b.setAttribute("aria-pressed", String(LESSON[i].id === pose)));
+    [...tabs.children].forEach((b, i) => b.setAttribute("aria-pressed", String(LESSON[i].id === pose)));
     const proj = simulateArmError(baseSys, baseDia, pose);
-    const pCopy = s.positions[pose];
-
-    stage.innerHTML = armAngleSvg(pose);
-    sysOut.textContent = `${baseSys} mmHg`;
-    diaOut.textContent = `${baseDia} mmHg`;
-
-    readout.className = `sim-readout${pose === "side" ? " danger" : pose === "lap" ? " warn" : ""}`;
-    readout.replaceChildren(
-      el("div", {},
-        el("small", { textContent: s.measuredTitle, style: "display:block;font-weight:700;color:var(--ink-muted)" }),
-        el("span", { className: "sim-big", textContent: `${proj.sys.toFixed(0)}/${proj.dia.toFixed(0)} mmHg` })),
-      el("span", { className: "sim-delta", textContent: pCopy.tag }));
-
-    detailText.textContent = pCopy.detail;
-    if (proj.crosses140) warnText.textContent = s.thresholdWarn140;
-    else if (proj.crosses130) warnText.textContent = s.thresholdWarn130;
-    else warnText.textContent = s.thresholdSafe;
-    warnText.style.color = (proj.crosses140 || proj.crosses130) ? "var(--danger)" : "var(--ink-muted)";
-    warnText.style.fontWeight = (proj.crosses140 || proj.crosses130) ? "700" : "400";
-
-    const sysPct = Math.min(100, Math.max(15, ((proj.sys - 80) / 110) * 100));
-    const diaPct = Math.min(100, Math.max(15, ((proj.dia - 40) / 80) * 100));
-    const cls = pose === "side" ? "danger" : pose === "lap" ? "warn" : "";
-    chart.replaceChildren(
-      el("div", { className: "bar-row" },
-        el("span", { textContent: "SYS" }),
-        el("div", { className: "bar-track" }, el("div", { className: `bar-fill ${cls}`, style: `width:${sysPct}%` })),
-        el("span", { textContent: `${proj.sys.toFixed(1)}` })),
-      el("div", { className: "bar-row" },
-        el("span", { textContent: "DIA" }),
-        el("div", { className: "bar-track" }, el("div", { className: `bar-fill ${cls}`, style: `width:${diaPct}%` })),
-        el("span", { textContent: `${proj.dia.toFixed(1)}` })));
+    const copy = s.positions[pose];
+    if (stage.dataset.pose !== pose) {
+      stage.dataset.pose = pose;
+      stage.replaceChildren(picture(pose, copy.name));
+    }
+    name.textContent = copy.name;
+    detail.textContent = copy.detail;
+    sysOut.textContent = baseSys;
+    diaOut.textContent = baseDia;
+    bubble.replaceChildren(el("b", { textContent: proj.deltaSys ? `+${proj.deltaSys}` : "0" }), el("small", { textContent: "mmHg" }));
+    bubble.dataset.pose = pose;
+    reading.replaceChildren(
+      el("small", { textContent: s.measuredTitle }),
+      el("b", { textContent: `${Math.round(proj.sys)}/${Math.round(proj.dia)}` }), " mmHg");
+    const crossed = proj.crosses140 ? s.thresholdWarn140 : proj.crosses130 ? s.thresholdWarn130 : "";
+    note.textContent = crossed ? `${crossed} ${s.thresholdSafe}` : s.thresholdSafe;
   }
 
   sysInput.oninput = () => { baseSys = Number(sysInput.value); if (baseDia >= baseSys - 15) { baseDia = Math.max(60, baseSys - 20); diaInput.value = baseDia; } update(); };
   diaInput.oninput = () => { baseDia = Number(diaInput.value); if (baseSys <= baseDia + 15) { baseSys = Math.min(165, baseDia + 20); sysInput.value = baseSys; } update(); };
   update();
+  star.querySelector("b").textContent = `+${LESSON[2].top}`;
 
-  return el("div", {},
-    el("h2", { textContent: s.title }),
-    para(s.subtitle, "small"),
+  return el("div", { className: "sim" },
+    heading ? el("h2", { className: "display" },
+      el("em", { textContent: s.titleA }), star, el("span", { textContent: s.titleB }), el("em", { textContent: s.titleC })) : null,
+    tabs,
     el("div", { className: "sim-layout" },
-      stage,
-      el("div", {},
-        poseTabs,
-        readout,
-        chart,
-        el("div", { className: "sim-controls" },
-          el("label", {}, s.sys, sysOut, sysInput),
-          el("label", {}, s.dia, diaOut, diaInput)),
-        detailText,
-        warnText)));
+      el("div", { className: "sim-picture" }, stage, bubble),
+      el("div", { className: "sim-text" },
+        name, detail, reading,
+        el("fieldset", { className: "sim-controls" },
+          el("legend", { textContent: s.tryIt }),
+          el("label", {}, el("span", {}, s.sys, sysOut), sysInput),
+          el("label", {}, el("span", {}, s.dia, diaOut), diaInput)),
+        note,
+        para(s.subtitle, "sim-source"))));
 }
 
 function communityHub() {
@@ -480,67 +441,70 @@ function offlineGuidePanel() {
     para(g.disclaimer, "small guide-disclaimer"));
 }
 
+let drawHomeTab = null;
+document.addEventListener("hometab", () => drawHomeTab?.());
+
 function start() {
-  visit = { equipment: {}, readings: [], usedCamera: false };
+  visit = { equipment: {}, readings: [], usedCamera: false, demo };
   const h = t().home;
 
   const beginVisit = () => (memory.get(BLOCKED) ? stopped() : equipmentCheck());
   const startDemoVisit = () => {
-    demo = true;
+    demo = visit.demo = true;
     renderHeader();
     equipmentCheck();
   };
 
-  const heroSection = el("section", { className: "hero-grid" },
-    el("div", {},
-      para(h.eyebrow, "eyebrow"),
-      el("h1", { textContent: h.title, tabIndex: -1 }),
+  const need = (label, value) => el("div", { className: "need" }, el("dt", { textContent: label }), el("dd", { textContent: value }));
+  const startBtn = el("button", { type: "button", className: "split", onclick: beginVisit },
+    el("span", { textContent: h.ctaTime }), el("span", { textContent: h.ctaStart }));
+
+  const heroSection = el("section", { className: "hero" },
+    el("div", { className: "hero-picture" }, picture("hero", h.heroAlt)),
+    el("div", { className: "hero-card" },
+      stamp(h.stamp),
+      el("h1", { tabIndex: -1 }, h.titleTop, " ", el("em", { textContent: h.titleMain }), " ", el("span", { textContent: h.titleEnd })),
       para(h.lead, "lead"),
-      el("div", { className: "hero-actions" },
-        button(h.ctaStart, beginVisit),
-        button(h.ctaDemo, startDemoVisit, "sec"))),
-    heroWidget());
+      el("dl", { className: "needs" }, need(h.needTime, h.needTimeVal), need(h.needKit, h.needKitVal)),
+      startBtn,
+      button(h.ctaDemo, startDemoVisit, "text-link"),
+      para(h.scopeNote, "scope")));
 
-  const impactStrip = el("section", { className: "impact-strip" },
-    el("div", { className: "impact-item coral" },
-      el("div", { className: "impact-num" }, h.stat1Num, el("span", { textContent: h.stat1Unit })),
-      para(h.stat1Desc)),
-    el("div", { className: "impact-item ai" },
-      el("div", { className: "impact-num" }, h.stat2Num, el("span", { textContent: h.stat2Unit })),
-      para(h.stat2Desc)),
-    el("div", { className: "impact-item sage" },
-      el("div", { className: "impact-num" }, h.stat3Num, el("span", { textContent: h.stat3Unit })),
-      para(h.stat3Desc)));
+  const emergency = el("section", { className: "emergency" },
+    el("div", {}, el("h2", { textContent: h.emergencyTitle }), para(h.emergencyBody)),
+    el("a", { className: "btn", href: "tel:911", textContent: h.emergencyCall }));
 
-  const emergency = el("section", { className: "warn-banner", role: "note" },
-    el("div", { className: "warn-icon", textContent: "!", "aria-hidden": "true" }),
-    el("div", {}, el("h2", { textContent: h.emergencyTitle }), para(h.emergencyBody)));
+  const posture = el("section", { className: "band forest", id: "posture" },
+    el("div", { className: "wrap" },
+      armsSimulator(),
+      button(h.hwBtn, () => armCamera(1, {}, { standalone: true }), "line")));
 
   const tabContent = el("div", {});
   const tabDefs = [
-    ["simulator", h.tabSimulator],
-    ["guide", GUIDE[lang].tabLabel],
+    ["guide", h.tabGuide],
     ["hub", h.tabHub],
     ["evidence", h.tabEvidence],
   ];
-  const tabBar = el("div", { className: "seg-tabs four-tabs" },
+  const tabBar = el("div", { className: "pills" },
     tabDefs.map(([id, label]) => button(label, () => { activeHomeTab = id; drawTab(); })));
 
   function drawTab() {
     [...tabBar.children].forEach((b, i) => b.setAttribute("aria-pressed", String(tabDefs[i][0] === activeHomeTab)));
-    if (activeHomeTab === "simulator") tabContent.replaceChildren(armsSimulator());
-    else if (activeHomeTab === "guide") tabContent.replaceChildren(offlineGuidePanel());
+    if (activeHomeTab === "guide") tabContent.replaceChildren(offlineGuidePanel());
     else if (activeHomeTab === "hub") tabContent.replaceChildren(communityHub());
     else tabContent.replaceChildren(evidencePanel());
   }
   drawTab();
+  drawHomeTab = drawTab;
 
   screen({ wide: true, rerender: start },
     heroSection,
-    impactStrip,
     emergency,
-    card(tabBar, tabContent),
-    para(h.scopeNote, "small"));
+    posture,
+    el("section", { className: "band cream", id: "learn" },
+      el("div", { className: "wrap" },
+        el("h2", { className: "display" }, el("span", { textContent: h.learnA }), el("em", { textContent: h.learnB })),
+        tabBar, tabContent)));
 }
 
 // Step 1: Fast 1-screen equipment checklist (5 seconds instead of 4 slow screens)
@@ -548,30 +512,32 @@ function equipmentCheck() {
   const eq = t().equipment;
   const list = el("div", { className: "check-list" });
   const nextBtn = button(eq.continueBtn, () => {
-    memory.set(BLOCKED, null);
+    if (!visit.demo) memory.set(BLOCKED, null); // a demo never changes the real monitor status
     rest();
   });
 
   function renderRows() {
     const allOk = EQUIPMENT.every((item) => visit.equipment[item.id] === true);
     nextBtn.disabled = !allOk;
+    nextBtn.textContent = allOk ? eq.continueBtn : eq.progress(EQUIPMENT.filter((i) => visit.equipment[i.id] === true).length, EQUIPMENT.length);
 
     list.replaceChildren(...EQUIPMENT.map((item) => {
       const copy = eq.items[item.id];
       const isOk = visit.equipment[item.id] === true;
       return el("div", { className: `check-row${isOk ? " ok" : ""}` },
         el("div", { className: "check-head" },
-          el("div", {}, el("h3", { textContent: copy.ask }), para(copy.help))),
+          picture(item.id, "", "thumb"), el("div", {}, el("h3", { textContent: copy.ask }), para(copy.help))),
         el("div", { className: "check-controls" },
-          button(eq.okBtn, () => { visit.equipment[item.id] = true; renderRows(); }, "pick-ok"),
+          button(eq.okBtn, () => { visit.equipment[item.id] = true; renderRows(); }, "pick-ok", isOk),
           button(item.id === "cuff" ? eq.cuffFailBtn : eq.failBtn, () => {
             visit.equipment[item.id] = false;
             if (item.id === "cuff") return wrongCuff();
-            memory.set(BLOCKED, { on: Date.now(), problems: [item.id] });
+            if (!visit.demo) memory.set(BLOCKED, { on: Date.now(), problems: [item.id] });
             stopped();
-          }, "pick-no")));
+          }, "pick-no", visit.equipment[item.id] === false)));
     }));
   }
+  keepFocus(list);
   renderRows();
 
   const demoAll = demo
@@ -587,12 +553,13 @@ function equipmentCheck() {
     step: 1,
     part: eq.part,
     title: eq.title,
+    art: "cuff",
     back: start,
     end: false,
     rerender: equipmentCheck,
   },
   para(eq.lead),
-  card(list),
+  list,
   dock(demoAll, nextBtn));
 }
 
@@ -602,6 +569,7 @@ function wrongCuff() {
     voice: "wrong-cuff",
     voiceText: `${eq.wrongCuffTitle}. ${eq.wrongCuffBody}`,
     title: eq.wrongCuffTitle,
+    art: "cuff",
     back: equipmentCheck,
     rerender: wrongCuff,
   },
@@ -611,12 +579,13 @@ function wrongCuff() {
 
 function stopped() {
   const eq = t().equipment;
-  const b = memory.get(BLOCKED) || { on: Date.now(), problems: failed(EQUIPMENT, visit.equipment).map((p) => p.id) };
+  const b = (!visit.demo && memory.get(BLOCKED)) || { on: Date.now(), problems: failed(EQUIPMENT, visit.equipment).map((p) => p.id) };
   const dateStr = new Date(b.on).toLocaleDateString(localeFor(lang), { dateStyle: "medium" });
   screen({
     voice: "stopped",
     voiceText: `${eq.stoppedTitle}. ${eq.stoppedBanner}.`,
     title: eq.stoppedTitle,
+    art: "damage",
     rerender: stopped,
   },
   el("div", { className: "stop", textContent: eq.stoppedBanner }),
@@ -627,34 +596,30 @@ function stopped() {
 }
 
 // Step 2: Calm Headspace-style breathing countdown + ARMS simulator
-function rest() {
+function rest(startedAt = 0) {
   const r = t().rest;
-  let running = false;
-  const pills = el("div", { className: "prep-pills" }, r.prepare.map((line) => el("span", { className: "prep-pill", textContent: `✓ ${line}` })));
-  const panel = card(para(r.intro), pills);
-  const bar = dock(button(r.startBtn, () => {
-    running = true;
-    bar.remove();
-    speak("resting", r.restingLead);
-    const ring = timerRing(clock(seconds(REST_SECONDS)));
-    panel.replaceChildren(para(r.restingLead), ring.wrap);
-    panel.after(card(armsSimulator()));
-    countdown(seconds(REST_SECONDS), ring.box, ring.arc, () => positionCheck(1, {}));
-  }));
+  const safeBack = () => (startedAt
+    ? confirmModal(r.leaveTitle, r.leaveBody, r.leaveYes, r.leaveNo, equipmentCheck)
+    : equipmentCheck());
 
-  const safeBack = () => {
-    if (!running) return equipmentCheck();
-    confirmModal(r.leaveTitle, r.leaveBody, r.leaveYes, r.leaveNo, equipmentCheck);
-  };
+  if (!startedAt) {
+    return screen({
+      voice: "rest", voiceText: [r.intro, ...r.prepare].join(" "), step: 2, title: r.title, art: "back", back: safeBack, rerender: () => rest(),
+    },
+    para(r.intro),
+    el("ul", { className: "prep" }, r.prepare.map((line) => el("li", { textContent: line }))),
+    dock(button(r.startBtn, () => rest(Date.now()))));
+  }
 
+  // The start time is passed along, so changing the language does not restart the rest.
+  const ring = timerRing("");
   screen({
-    voice: "rest",
-    voiceText: r.intro,
-    step: 2,
-    title: r.title,
-    back: safeBack,
-    rerender: rest,
-  }, panel, bar);
+    voice: "resting", voiceText: r.restingLead, step: 2, title: r.title, art: "back", back: safeBack, rerender: () => rest(startedAt),
+  },
+  para(r.restingLead),
+  ring.wrap,
+  el("section", { className: "forest inset" }, el("h2", { textContent: r.learnWhile }), armsSimulator({ heading: false })));
+  countdown(seconds(REST_SECONDS), ring.box, ring.arc, () => positionCheck(1, {}), startedAt);
 }
 
 // Step 3 & 4: Unified Posture + Prominent On-Device AI Camera Card
@@ -666,6 +631,7 @@ function positionCheck(n, answers) {
   function renderRows() {
     const allAnswered = POSITION.every((item) => answers[item.id] === true || answers[item.id] === false);
     nextBtn.disabled = !allAnswered;
+    nextBtn.textContent = allAnswered ? pos.continueBtn : pos.progress(POSITION.filter((i) => typeof answers[i.id] === "boolean").length, POSITION.length);
 
     list.replaceChildren(...POSITION.map((item) => {
       const copy = pos.items[item.id];
@@ -673,17 +639,18 @@ function positionCheck(n, answers) {
       const cls = val === true ? " ok" : val === false ? " issue" : "";
       return el("div", { className: `check-row${cls}` },
         el("div", { className: "check-head" },
-          el("div", {}, el("h3", { textContent: copy.ask }), para(copy.fix))),
+          picture(item.id, "", "thumb"), el("div", {}, el("h3", { textContent: copy.ask }), para(copy.fix))),
         el("div", { className: "check-controls" },
-          button(pos.okBtn, () => { answers[item.id] = true; renderRows(); }, "pick-ok"),
+          button(pos.okBtn, () => { answers[item.id] = true; renderRows(); }, "pick-ok", val === true),
           button(pos.issueBtn, () => {
             answers[item.id] = false;
             speak(`fix-${item.id}`, copy.fix);
             renderRows();
-          }, "pick-no")),
+          }, "pick-no", val === false)),
         val === false ? para(pos.repeatHint, "fix-note") : null);
     }));
   }
+  keepFocus(list);
   renderRows();
 
   const aiCard = el("button", {
@@ -705,11 +672,12 @@ function positionCheck(n, answers) {
     step: n + 2,
     part: pos.part(n),
     title: pos.title(n),
+    art: "arm",
     rerender: () => positionCheck(n, answers),
   },
   para(pos.lead),
   aiCard,
-  card(list),
+  list,
   dock(demoAll, nextBtn));
 }
 
@@ -743,7 +711,6 @@ function armCamera(n, answers, { standalone = false } = {}) {
       show(cam.loading);
       await pose.loadDetector();
       if (!open) return stop();
-      visit.usedCamera = true;
 
       const look = () => {
         if (!open) return;
@@ -774,6 +741,7 @@ function armCamera(n, answers, { standalone = false } = {}) {
 
         if (summary.state !== shown) {
           shown = summary.state;
+          if (shown === "good") visit.usedCamera = true;
           const spokenLabel = cam[summary.state] || cam.unclear;
           show(spokenLabel, summary.state, more);
           speak(summary.state, spokenLabel);
@@ -798,12 +766,13 @@ function armCamera(n, answers, { standalone = false } = {}) {
     title: cam.title,
     back,
     end: !standalone,
+    rerender: () => armCamera(n, answers, { standalone }),
   },
   el("section", {},
     el("div", { id: "stage" }, video, canvas),
     message,
     detail,
-    card(para(cam.disclaimer, "small")),
+    para(cam.disclaimer, "small"),
     dock(
       button(cam.switchCam, () => {
         if (busy) return;
@@ -818,27 +787,30 @@ function armCamera(n, answers, { standalone = false } = {}) {
   begin();
 }
 
-function numbers(old, done, { sampleIndex = 1 } = {}) {
+function numbers(draft, done, { sampleIndex = 1 } = {}) {
   const m = t().measure;
   const field = (text, value) => {
     const input = el("input", { type: "text", inputMode: "numeric", maxLength: 3, autocomplete: "off", value });
     return [el("label", {}, text, input), input];
   };
-  const [topLabel, top] = field(m.sysLabel, old?.top ?? "");
-  const [bottomLabel, bottom] = field(m.diaLabel, old?.bottom ?? "");
+  const [topLabel, top] = field(m.sysLabel, draft.top);
+  const [bottomLabel, bottom] = field(m.diaLabel, draft.bottom);
   const error = el("p", { className: "error", role: "alert" });
+  top.oninput = () => { draft.top = top.value; };
+  bottom.oninput = () => { draft.bottom = bottom.value; };
 
   const demoFill = demo
     ? button(m.fillSample, () => {
       top.value = sampleIndex === 1 ? "124" : "120";
       bottom.value = sampleIndex === 1 ? "79" : "77";
+      Object.assign(draft, { top: top.value, bottom: bottom.value });
       error.textContent = "";
     }, "sec")
     : null;
 
   const form = el("form", {
     id: "reading",
-    className: "numbers card",
+    className: "numbers",
     noValidate: true,
     onsubmit(e) {
       e.preventDefault();
@@ -850,14 +822,14 @@ function numbers(old, done, { sampleIndex = 1 } = {}) {
         done(top.value.trim(), bottom.value.trim());
       }
     },
-  }, error, topLabel, bottomLabel, demoFill);
+  }, error, el("div", { className: "pair" }, topLabel, bottomLabel), demoFill);
 
   const save = el("button", { type: "submit", textContent: m.save });
   save.setAttribute("form", "reading");
   return [form, dock(save)];
 }
 
-function reading(n, answers) {
+function reading(n, answers, draft = { top: "", bottom: "" }) {
   const m = t().measure;
   screen({
     voice: "measure",
@@ -865,57 +837,72 @@ function reading(n, answers) {
     step: n + 2,
     part: t().position.part(n),
     title: m.title,
+    art: "battery",
     back: () => positionCheck(n, answers),
-    rerender: () => reading(n, answers),
+    rerender: () => reading(n, answers, draft),
   },
   para(m.lead),
-  numbers(null, (top, bottom) => {
+  numbers(draft, (top, bottom) => {
     visit.readings.push(makeReading(top, bottom, answers, Date.now()));
     n === 1 ? gap() : sheet();
   }, { sampleIndex: n }));
 }
 
-function correct(i) {
+function correct(i, draft = { top: visit.readings[i].top, bottom: visit.readings[i].bottom }) {
   const m = t().measure;
   const r = visit.readings[i];
   screen({
     step: 5,
     title: m.correctTitle(i + 1),
+    art: "battery",
     back: sheet,
-    rerender: () => correct(i),
+    rerender: () => correct(i, draft),
   },
   para(m.correctLead),
-  numbers(r, (top, bottom) => {
+  numbers(draft, (top, bottom) => {
     Object.assign(r, { top: Number(top), bottom: Number(bottom) });
     sheet();
   }, { sampleIndex: i + 1 }));
 }
 
-function gap() {
+function gap(startedAt = Date.now()) {
   const g = t().gap;
-  const ring = timerRing(clock(seconds(GAP_SECONDS)));
+  const ring = timerRing("");
   screen({
     voice: "gap",
     voiceText: g.lead,
     step: 4,
     title: g.title,
-    rerender: gap,
-  }, card(para(g.lead), ring.wrap));
-  countdown(seconds(GAP_SECONDS), ring.box, ring.arc, () => positionCheck(2, {}));
+    art: "back",
+    rerender: () => gap(startedAt),
+  }, para(g.lead), ring.wrap);
+  countdown(seconds(GAP_SECONDS), ring.box, ring.arc, () => positionCheck(2, {}), startedAt);
 }
 
 function buildPlainSummary() {
-  const dateIso = new Date(visit.readings[0].at).toISOString().slice(0, 10);
+  const d = new Date(visit.readings[0].at), two = (v) => String(v).padStart(2, "0");
+  const dateIso = `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; // local day, not UTC
   return [
-    `PUNTO DE PRESION (${demo ? "DEMO" : "CLINIC SHEET"})`,
+    `PUNTO DE PRESION (${visit.demo ? "DEMO" : "CLINIC SHEET"})`,
     `Date: ${dateIso}`,
     ...visit.readings.map((r, i) => {
       const time = new Date(r.at).toTimeString().slice(0, 5);
       return `R${i + 1} ${time}: ${r.top}/${r.bottom} mmHg [${r.repeat ? "REPEAT:" + r.wrong.join("+") : "OK"}]`;
     }),
-    `Protocol: Eq=OK Rest=${demo ? "demo" : "5m"} Cam=${visit.usedCamera ? "yes" : "no"}`,
+    `Protocol: Eq=OK Rest=${visit.demo ? "demo" : "5m"} Cam=${visit.usedCamera ? "yes" : "no"}`,
     "Not a diagnosis.",
   ].join("\n");
+}
+
+function showQr(text) {
+  const s = t().sheet;
+  dialog?.remove();
+  dialog = el("dialog", { className: "qr-dialog", onclose: () => { dialog?.remove(); dialog = null; } },
+    el("h2", { textContent: s.qrTitle }), svgNode(qrSvg(text, { label: s.qrTitle }), "qr-large"), para(s.qrHint),
+    button(s.qrClose, () => dialog.close()));
+  dialog.setAttribute("aria-label", s.qrTitle);
+  document.body.append(dialog);
+  dialog.showModal();
 }
 
 function sheet() {
@@ -943,8 +930,9 @@ function sheet() {
   }
 
   const summaryText = buildPlainSummary();
-  const qrWrap = el("div", { className: "qr-box" });
+  const qrWrap = el("button", { type: "button", className: "qr-box", onclick: () => showQr(summaryText) });
   qrWrap.innerHTML = qrSvg(summaryText, { label: s.qrTitle });
+  qrWrap.setAttribute("aria-label", s.qrOpen);
   qrWrap.append(el("span", { textContent: s.qrTitle }), el("small", { textContent: s.qrSub }));
 
   const paper = el("section", { className: "sheet" },
@@ -952,11 +940,11 @@ function sheet() {
       el("div", {},
         el("h2", { textContent: s.sheetTitle }),
         para(new Date(visit.readings[0].at).toLocaleDateString(loc, { dateStyle: "long" }), "sheet-date")),
-      demo ? el("span", { className: "sample-badge", textContent: s.sampleBadge }) : null),
+      visit.demo ? el("span", { className: "sample-badge", textContent: s.sampleBadge }) : null),
     el("table", {}, el("tbody", {}, rows)),
     el("div", { className: "sheet-footer" },
       el("div", {},
-        para(s.protocolLine(demo, visit.usedCamera), "small"),
+        para(s.protocolLine(visit.demo, visit.usedCamera), "small"),
         visit.readings.some((r) => r.repeat) ? para(s.repeatExplain, "small") : null,
         para(s.disclaimer, "small")),
       qrWrap));
@@ -966,14 +954,14 @@ function sheet() {
       await navigator.clipboard.writeText(summaryText);
       copyBtn.textContent = s.copied;
       setTimeout(() => { copyBtn.textContent = s.copyBtn; }, 2200);
-    } catch { /* ignore */ }
+    } catch { copyBtn.textContent = s.copyFailed; }
   }, "sec");
 
   const finish = () => confirmModal(s.finishTitle, s.finishBody, s.finishYes, s.finishNo, () => {
     memory.set(STATS, updatePointStats(memory.get(STATS), {
       readings: visit.readings,
       usedCamera: visit.usedCamera,
-      demo,
+      demo: visit.demo,
     }));
     start();
   });
@@ -988,10 +976,10 @@ function sheet() {
   },
   para(s.lead),
   paper,
-  card(el("div", { className: "row-actions" },
+  el("div", { className: "row-actions" },
     button(s.correct1, () => correct(0), "sec"),
     button(s.correct2, () => correct(1), "sec"),
-    copyBtn)),
+    copyBtn),
   dock(button(s.finish, finish, "sec"), button(s.print, () => print())));
 }
 

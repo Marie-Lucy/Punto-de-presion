@@ -2,7 +2,7 @@
 
 A bilingual (**ES / EN**), **100% offline** progressive web app that helps rural and underserved communities measure blood pressure accurately at a shared point — with on-device computer vision (MediaPipe Pose), an interactive **ARMS Trial (JAMA 2024)** simulator, a **Community Point Hub**, and a **clinic-ready sheet with an offline QR code**.
 
-Open live at https://marie-lucy.github.io/Punto-de-presion/ or tap **Demo Mode (30s)** right in the header to walk through the entire visit in seconds without a monitor.
+Open live at https://marie-lucy.github.io/Punto-de-presion/ or tap **Demo** in the header to walk through the entire visit in seconds without a monitor.
 
 ---
 
@@ -10,16 +10,19 @@ Open live at https://marie-lucy.github.io/Punto-de-presion/ or tap **Demo Mode (
 In rural areas where a shared cuff or community monitor is the only accessible screening option, small technique errors — especially an unsupported arm — inflate systolic readings by **+3.9 to +6.5 mmHg** on average ([ARMS Trial, *JAMA Internal Medicine* 2024](https://doi.org/10.1001/jamainternmed.2024.5213)). That error alone pushes borderline patients into false hypertension diagnoses and unnecessary medication.
 
 ## Key Features
-- **Clean, clinical bilingual UI (`ES` / `EN`)** with one-tap **Sun Mode** (high contrast for outdoor use) and **Demo Mode (30s)** for fast judging and training.
+- **Clean, clinical bilingual UI (`ES` / `EN`)** with one-tap **Sun Mode** (high contrast for outdoor use) and **Demo mode** for fast judging and training.
 - **5-Step Guided Protocol (AHA / CDC)**:
   1. Equipment & cuff-size safety check (blocks faulty monitors with date/reason; allows switching cuffs without blocking the device).
   2. 5-minute quiet rest with circular countdown ring, wake-lock support, and embedded ARMS learning simulator.
   3. & 4. Posture confirmation (arm at heart level, back supported, feet flat) with **built-in on-device AI Camera arm-height check** (`MediaPipe Pose Landmarker`, calibrated drop limit `≤ 0.28`), followed by two readings 1 minute apart.
-  5. **Clinic-Ready Sheet** with verified posture badges, printable layout, **zero-dependency offline SVG QR code** for instant clinic intake, copy-to-clipboard summary, and permanent local wipe on finish.
+  5. **Clinic-Ready Sheet** with confirmed posture badges, printable layout, **zero-dependency offline SVG QR code** for instant clinic intake, copy-to-clipboard summary, and permanent local wipe on finish.
 - **Interactive ARMS Trial Simulator**: Slide a reference systolic/diastolic reading and compare *On the table*, *On the lap*, and *Hanging* to see threshold crossings (`130` / `140 mmHg`) in real time.
 - **100% Offline Community Health Guide**: Built-in bilingual educational reference (7 silent technique errors with mmHg impact, SYS/DIA plain-language guide, AHA educational reference table, Myth vs. Fact accordions, and a 4-step Community Point deployment playbook) that works in airplane mode.
 - **Community Point Panel**: Shows live monitor operational status plus **anonymous** quality counters (completed visits, % optimal posture, AI camera checks, **0 bytes** of personal health data stored).
 - **Zero-Network Privacy & Offline Reliability**: Strict `Content-Security-Policy` blocks all external requests (including MediaPipe telemetry). All code, MediaPipe WASM/model (~20 MB), SVG illustrations, and voice prompts run 100% on-device.
+
+## Visual Design
+Fresh green, cream cards, lime primary actions and lilac accents. Large titles use Bodoni Moda; everything people must read uses Hanken Grotesk. Both fonts are bundled in `fonts/` (SIL Open Font License) so they work offline. Illustrations in `img/cut-*.webp` are transparent cut-outs of the project's own 3D renders.
 
 ## Camera Benchmark (`camera.html`)
 `camera.html` provides a 20-trial shuffled validation protocol (10 heart-level vs. 10 low-arm trials) with CSV export to calibrate the arm-drop threshold on real low-end Android phones.
