@@ -156,11 +156,11 @@ button.chip-btn.demo-chip { border-color: var(--ink); }
 .burst b { font: 600 0.34em/1 var(--sans); letter-spacing: -0.03em; }
 .burst small { font: 500 max(0.12em, 9px)/1.1 var(--sans); max-width: 6em; }
 .sim-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 6vw, 88px); align-items: center; }
-.sim-picture { position: relative; padding: 0 0 26px 26px; }
-.sim-stage { position: relative; aspect-ratio: 1; border-radius: var(--r); background: #f5dfae; overflow: hidden; }
-.sim-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0s 0.4s; }
-.sim-stage img.on { z-index: 1; opacity: 1; transition: opacity 0.4s ease; }
-.sim-bubble { position: absolute; z-index: 2; left: 0; bottom: 0; display: grid; place-content: center; justify-items: center; width: 132px; height: 132px; border-radius: 50%; background: var(--lilac); color: var(--ink); }
+.sim-picture { position: relative; padding: 26px 26px 0 0; }
+.sim-stage { position: relative; aspect-ratio: 1; border-radius: var(--r); background: radial-gradient(circle at 47% 40%, #d3e6a9 0 33%, transparent 33.3%), linear-gradient(160deg, #b9d685, var(--green) 60%, #8db659); overflow: hidden; }
+.sim-stage img { position: absolute; left: 5%; bottom: 4%; width: 90%; height: 90%; object-fit: contain; opacity: 0; transition: opacity 0.25s 0.12s; }
+.sim-stage img.on { z-index: 1; opacity: 1; transition: opacity 0.25s; }
+.sim-bubble { position: absolute; z-index: 2; right: 0; top: 0; display: grid; place-content: center; justify-items: center; width: 132px; height: 132px; border-radius: 50%; background: var(--lilac); color: var(--ink); }
 .sim-bubble[data-pose="table"] { background: var(--lime); }
 .sim-bubble b { font: 600 2.6rem/1 var(--sans); letter-spacing: -0.04em; }
 .sim-bubble small { font-weight: 500; }
@@ -224,9 +224,6 @@ details[open] > summary::after { content: "−"; }
 
 /* Visit: picture at the side, one cream panel with the step */
 .visit { max-width: 760px; margin: 0 auto; padding: clamp(20px, 3vw, 40px) var(--gutter) 40px; }
-.visit.has-art { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 620px); gap: clamp(20px, 4vw, 64px); max-width: 1240px; align-items: start; }
-.visit-art { position: sticky; top: 100px; height: min(500px, calc(100dvh - 180px)); }
-.visit-art img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: clamp(18px, 3vw, 32px) clamp(18px, 3.4vw, 40px) clamp(20px, 3vw, 32px); background: var(--cream); border-radius: clamp(28px, 4vw, 48px); }
 .step-nav { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-bottom: -6px; }
 .bar { display: flex; gap: 6px; }
@@ -237,8 +234,8 @@ details[open] > summary::after { content: "−"; }
 
 .check-list { display: grid; }
 .check-row { display: grid; gap: 12px; padding: 18px 0; border-top: 1px solid var(--line-strong); }
-.check-head:has(.thumb) { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px; align-items: center; }
-.thumb { width: 104px; height: 92px; padding: 7px; object-fit: contain; border-radius: 16px; background: var(--green); transition: background 0.2s; }
+.check-head:has(.thumb) { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 18px; align-items: center; }
+.thumb { width: 112px; height: 98px; object-fit: cover; border-radius: 16px; background: var(--green); transition: background 0.2s; }
 .check-row.ok .thumb { background: var(--lime); }
 .check-row.issue .thumb { background: var(--warn); }
 .check-head p { margin-top: 4px; color: var(--muted); font-size: 1rem; line-height: 1.4; }
@@ -347,9 +344,7 @@ textarea { padding: 12px; border: 1px solid var(--line-strong); border-radius: 1
   .range-row { grid-template-columns: minmax(0, 1fr); }
   .kpi-grid { grid-template-columns: 1fr 1fr; gap: 24px 0; }
 
-  .visit, .visit.has-art { display: flex; flex-direction: column; align-items: stretch; gap: 0; max-width: none; min-height: calc(100dvh - 61px); padding: 14px 0 0; }
-  .visit-art { position: static; height: 176px; padding: 0 20px 10px; }
-  .visit:has(.check-list) .visit-art { display: none; }
+  .visit { display: flex; flex-direction: column; align-items: stretch; gap: 0; max-width: none; min-height: calc(100dvh - 61px); padding: 14px 0 0; }
   .panel { flex: 1; align-content: start; grid-auto-rows: max-content; border-radius: 32px 32px 0 0; }
 }
 @media (max-width: 560px) {
@@ -363,11 +358,11 @@ textarea { padding: 12px; border: 1px solid var(--line-strong); border-radius: 1
   .display { font-size: clamp(2.9rem, 15.5vw, 4.2rem); }
   .pills { gap: 8px; }
   .pills button, .inset .pills button { padding: 8px 13px; font-size: 0.97rem; }
-  .sim-picture { padding: 0 0 20px; }
-  .sim-bubble { width: 104px; height: 104px; left: 10px; }
+  .sim-picture { padding: 20px 0 0; }
+  .sim-bubble { width: 104px; height: 104px; right: -4px; }
   .sim-bubble b { font-size: 2.3rem; }
-  .check-head:has(.thumb) { grid-template-columns: 88px minmax(0, 1fr); gap: 14px; }
-  .thumb { width: 88px; height: 84px; }
+  .check-head:has(.thumb) { grid-template-columns: 96px minmax(0, 1fr); gap: 14px; }
+  .thumb { width: 96px; height: 84px; }
   .dock:has(> :nth-child(2)) { flex-direction: column-reverse; gap: 10px; }
   .dock:has(> :nth-child(2)) > * { flex: none; }
   .row-actions button { padding: 12px 8px; }
@@ -408,9 +403,32 @@ textarea { padding: 12px; border: 1px solid var(--line-strong); border-radius: 1
 .visit-deco { position: fixed; left: -10px; bottom: -20px; z-index: 0; width: min(560px, 46vw); transform-origin: 0 100%; animation: sway 8s ease-in-out infinite alternate; --from: -0.8deg; --to: 0.8deg; }
 .has-art .visit-deco { display: none; }
 
+/* Step pictures: people rest on the bottom edge with the arm going behind the card, objects float */
+.visit-art { z-index: 0; pointer-events: none; }
+.visit-art::before { content: ""; position: absolute; z-index: -1; border-radius: 50%; background: #b5d585; }
+.visit-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
 @media screen and (min-width: 1081px) {
-  .visit:not(.has-art) { max-width: 1240px; }
-  .visit:not(.has-art) > .panel { max-width: 660px; margin-left: auto; }
+  .visit-art { position: fixed; right: max(calc(50vw + 48px), 668px); bottom: 0; }
+  .art-cuff { width: min(calc(50vw - 64px), 78vh); aspect-ratio: 1100 / 1142; }
+  .visit:has(.art-cuff) > .panel { min-height: calc(100dvh - 92px); align-content: start; } /* the arm always ends behind the card */
+  .art-arm { right: max(calc(50vw + 78px), 698px); width: min(calc(50vw - 92px), 118vh); aspect-ratio: 1200 / 784; }
+  .art-cuff::before { width: 74%; aspect-ratio: 1; left: 2%; top: -9%; }
+  .art-arm::before { width: 50%; aspect-ratio: 1; left: 9%; top: -19%; }
+  .art-battery, .art-damage { right: max(calc(50vw + 130px), 740px); bottom: 24vh; width: min(calc(50vw - 200px), 520px); }
+  .art-battery::before, .art-damage::before { width: 104%; aspect-ratio: 1; left: -2%; top: 50%; transform: translateY(-50%); }
+}
+@media (max-width: 1080px) {
+  .visit-art { position: relative; flex: none; height: 168px; margin: 0 auto 14px; }
+  .visit-art::before { width: 210px; height: 210px; left: 50%; top: 2px; transform: translateX(-50%); }
+  .visit-art img { width: auto; margin: 0 auto; }
+  .art-cuff { height: 210px; margin: 0 0 0 auto; }
+  .art-cuff::before { left: calc(50% - 8px); }
+  .visit:has(.check-list) .visit-art { display: none; }
+}
+
+@media screen and (min-width: 1081px) {
+  .visit { max-width: 1240px; }
+  .visit > .panel { max-width: 660px; margin-left: auto; }
 }
 @media (min-width: 861px) {
   .hero-picture { position: static; }
@@ -418,6 +436,7 @@ textarea { padding: 12px; border: 1px solid var(--line-strong); border-radius: 1
 }
 @media (min-width: 2000px) { .quetzal { -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent); mask-image: linear-gradient(90deg, #000 80%, transparent); } }
 @media (max-width: 1080px) { .visit-deco { display: none; } }
+@media (min-width: 861px) and (max-width: 1080px) { .art-cuff { display: none; } }
 @media (max-width: 860px) {
   .hero-picture { width: 100%; margin: 0; min-height: 0; height: 84vw; max-height: 560px; }
   .quetzal { top: -11vw; left: -2%; right: auto; width: 104%; }
@@ -426,12 +445,14 @@ textarea { padding: 12px; border: 1px solid var(--line-strong); border-radius: 1
   .intro { grid-template-columns: minmax(0, 1fr); }
   .nature-tile { height: 62vw; }
   .calm .visit-deco { display: block; position: absolute; left: 0; top: 0; bottom: auto; width: 100%; height: 230px; object-fit: cover; object-position: 50% 42%; }
-  .visit.calm:not(.has-art) { padding-top: 190px; }
+  .visit.calm { padding-top: 190px; }
 }
 
 /* Sun mode: strongest contrast for outdoor use */
 .bright { --green: #fff; --green-deep: #fff; --cream: #fff; --cream-2: #e8e8e8; --forest: #000; --forest-2: #000; --ink: #000; --muted: #000; --line: #000; --line-strong: #000; --ok: #fff; }
-.bright .hero, .bright .sim-stage { background: #fff; }
+.bright .hero { background: #fff; }
+.bright .sim-stage { background: #cfe6a0; }
+.bright .visit-art::before { background: #cfe6a0; }
 .bright .hero::before, .bright .visit-deco, .bright .hero-fern { display: none; }
 .bright .nature-tile { background: #fff; border: 2px solid #000; }
 .bright .visit.calm { padding-top: 14px; }
@@ -444,7 +465,7 @@ textarea { padding: 12px; border: 1px solid var(--line-strong); border-radius: 1
 @media print {
   html, body, body.quiet { display: block; background: #fff; color: #000; font-size: 12pt; }
   #demo, .app-header, .offline-bar, .visit-art, .deco, .panel > *:not(.sheet), dialog { display: none !important; }
-  .visit, .visit.has-art, .panel { display: block; max-width: none; min-height: 0; margin: 0; padding: 0; background: none; border: 0 !important; border-radius: 0; }
+  .visit, .panel { display: block; max-width: none; min-height: 0; margin: 0; padding: 0; background: none; border: 0 !important; border-radius: 0; }
   .sheet { padding: 0; border: 0 !important; border-radius: 0; }
   .sheet + .sheet { border-top: 1px dashed #000 !important; margin-top: 14mm; padding-top: 14mm; }
   .sheet .blank td { height: 13mm; }

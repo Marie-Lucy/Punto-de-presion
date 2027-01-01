@@ -76,13 +76,14 @@ function svgNode(markup, className = "") {
   return wrap;
 }
 
-// Your own pictures go here. Write a file path to show it, and add the same path to APP_FILES in sw.js
-// (then run: node build-sw.mjs). While a name is empty, that step shows no picture.
+// Cut-out pictures, so the app's own colors are the background. To change one, replace the file or the path here,
+// keep the same path in APP_FILES in sw.js, then run: node build-sw.mjs
 const ART = {
-  table: "img/arm-table.webp", lap: "img/arm-lap.webp", side: "img/arm-side.webp", // arm positions
-  cuff: "", battery: "", damage: "", checked: "", // equipment check
-  arm: "", back: "", legs: "", // posture, rest
+  table: "img/arm-table.webp", lap: "img/arm-lap.webp", side: "img/arm-side.webp", // arm positions, one shared frame
+  cuff: "img/step-cuff.webp", arm: "img/step-arm.webp", // people: they rest on the bottom edge
+  battery: "img/step-battery.webp", damage: "img/step-damage.webp", // objects: they float
 };
+const thumb = (name) => el("img", { src: `img/thumb-${name}.webp`, alt: "", className: "thumb" });
 const picture = (name, alt = "", className = "") => (ART[name] ? el("img", { src: ART[name], alt, className }) : null);
 
 // Cloud-forest pictures. They only decorate, so screen readers skip them; the movement is in brand.css.
@@ -254,7 +255,7 @@ function screen({ voice = "", voiceText = "", step = 0, part = "", title = "", b
   if (wide) app.replaceChildren(...parts);
   else app.replaceChildren(el("div", { className: `visit${ART[art] ? " has-art" : ""}${calm ? " calm" : ""}` },
     nature(calm || "frog", "visit-deco"),
-    ART[art] ? el("div", { className: "visit-art", ariaHidden: "true" }, picture(art)) : null,
+    ART[art] ? el("div", { className: `visit-art art-${art}`, ariaHidden: "true" }, picture(art)) : null,
     el("div", { className: "panel" }, parts)));
 
   scrollTo(0, 0);
@@ -543,7 +544,7 @@ function equipmentCheck() {
       const isOk = visit.equipment[item.id] === true;
       return el("div", { className: `check-row${isOk ? " ok" : ""}` },
         el("div", { className: "check-head" },
-          picture(item.id, "", "thumb"), el("div", {}, el("h3", { textContent: copy.ask }), para(copy.help))),
+          thumb(item.id), el("div", {}, el("h3", { textContent: copy.ask }), para(copy.help))),
         el("div", { className: "check-controls" },
           button(eq.okBtn, () => { visit.equipment[item.id] = true; renderRows(); }, "pick-ok", isOk),
           button(item.id === "cuff" ? eq.cuffFailBtn : eq.failBtn, () => {
@@ -621,7 +622,7 @@ function rest(startedAt = 0) {
 
   if (!startedAt) {
     return screen({
-      voice: "rest", voiceText: [r.intro, ...r.prepare].join(" "), step: 2, title: r.title, art: "back", calm: "orchid-branch", back: safeBack, rerender: () => rest(),
+      voice: "rest", voiceText: [r.intro, ...r.prepare].join(" "), step: 2, title: r.title, calm: "orchid-branch", back: safeBack, rerender: () => rest(),
     },
     para(r.intro),
     el("ul", { className: "prep" }, r.prepare.map((line) => el("li", { textContent: line }))),
@@ -631,7 +632,7 @@ function rest(startedAt = 0) {
   // The start time is passed along, so changing the language does not restart the rest.
   const ring = timerRing("");
   screen({
-    voice: "resting", voiceText: r.restingLead, step: 2, title: r.title, art: "back", calm: "orchid-branch", back: safeBack, rerender: () => rest(startedAt),
+    voice: "resting", voiceText: r.restingLead, step: 2, title: r.title, calm: "orchid-branch", back: safeBack, rerender: () => rest(startedAt),
   },
   para(r.restingLead),
   ring.wrap,
@@ -656,7 +657,7 @@ function positionCheck(n, answers) {
       const cls = val === true ? " ok" : val === false ? " issue" : "";
       return el("div", { className: `check-row${cls}` },
         el("div", { className: "check-head" },
-          picture(item.id, "", "thumb"), el("div", {}, el("h3", { textContent: copy.ask }), para(copy.fix))),
+          thumb(item.id), el("div", {}, el("h3", { textContent: copy.ask }), para(copy.fix))),
         el("div", { className: "check-controls" },
           button(pos.okBtn, () => { answers[item.id] = true; renderRows(); }, "pick-ok", val === true),
           button(pos.issueBtn, () => {
@@ -890,7 +891,6 @@ function gap(startedAt = Date.now()) {
     voiceText: g.lead,
     step: 4,
     title: g.title,
-    art: "back",
     calm: "heliconia",
     rerender: () => gap(startedAt),
   }, para(g.lead), ring.wrap);
