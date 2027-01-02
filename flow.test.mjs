@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { EQUIPMENT, POSITION, failed, secondsLeft, clock, checkNumbers, makeReading, simulateArmError, updatePointStats } from "./flow.js";
+import { EQUIPMENT, POSITION, failed, secondsLeft, clock, checkNumbers, makeReading, simulateArmError, updatePointStats, calculateCumulativeErrors } from "./flow.js";
 import { GUIDE } from "./guide.js";
 
 test("one No fails the equipment check", () => {
@@ -39,6 +39,24 @@ test("ARMS simulator projects documented mmHg shifts and threshold crossings", (
   assert.equal(side.crosses130, true);
   assert.equal(side.crosses140, false);
   assert.equal(simulateArmError(126, 78, "table").deltaSys, 0);
+});
+test("cumulative error calculator stacks documented biases and enforces arm exclusivity", () => {
+  const none = calculateCumulativeErrors(122, 78, []);
+  assert.equal(none.count, 0);
+  assert.equal(none.minDelta, 0);
+  assert.equal(none.projMinSys, 122);
+
+  const stacked = calculateCumulativeErrors(122, 78, ["arm_side", "talking", "crossed_legs"]);
+  assert.equal(stacked.count, 3);
+  assert.equal(stacked.minDelta, 18.5);
+  assert.equal(stacked.maxDelta, 24.5);
+  assert.equal(stacked.projMinSys, 140.5);
+  assert.equal(stacked.crosses140, true);
+
+  // arm_side and arm_lap share the "arm" group and cannot both apply at once.
+  const conflict = calculateCumulativeErrors(122, 78, ["arm_side", "arm_lap", "unknown"]);
+  assert.deepEqual(conflict.ids, ["arm_side"]);
+  assert.equal(conflict.minDelta, 6.5);
 });
 test("community point stats aggregate anonymously and ignore demo runs", () => {
   const readings = [

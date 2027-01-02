@@ -85,3 +85,46 @@ export function updatePointStats(prev, { readings, usedCamera = false, demo = fa
     lastVisitAt: Date.now(),
   };
 }
+
+// Documented systolic bias ranges (mmHg) from AHA, CDC, and ARMS Trial (JAMA Intern Med 2024).
+// Educational illustration only: never used to modify or correct real patient readings.
+export const ERROR_FACTORS = [
+  { id: "bladder", min: 10, max: 15 },
+  { id: "talking", min: 10, max: 10 },
+  { id: "clothes", min: 5, max: 50 },
+  { id: "arm_side", min: 6.5, max: 6.5, group: "arm" },
+  { id: "back_feet", min: 6.5, max: 6.5 },
+  { id: "arm_lap", min: 3.9, max: 3.9, group: "arm" },
+  { id: "crossed_legs", min: 2, max: 8 },
+];
+
+export function calculateCumulativeErrors(baseSys, baseDia, selectedIds = []) {
+  const seenGroups = new Set();
+  const active = [];
+  for (const id of selectedIds) {
+    const f = ERROR_FACTORS.find((item) => item.id === id);
+    if (!f) continue;
+    if (f.group) {
+      if (seenGroups.has(f.group)) continue;
+      seenGroups.add(f.group);
+    }
+    if (!active.some((a) => a.id === f.id)) active.push(f);
+  }
+  const minDelta = +active.reduce((sum, f) => sum + f.min, 0).toFixed(1);
+  const maxDelta = +active.reduce((sum, f) => sum + f.max, 0).toFixed(1);
+  const projMinSys = +(baseSys + minDelta).toFixed(1);
+  const projMaxSys = +(baseSys + maxDelta).toFixed(1);
+  return {
+    count: active.length,
+    ids: active.map((a) => a.id),
+    minDelta,
+    maxDelta,
+    projMinSys,
+    projMaxSys,
+    baseSys,
+    baseDia,
+    crosses130: baseSys < 130 && projMinSys >= 130,
+    crosses140: baseSys < 140 && projMinSys >= 140,
+  };
+}
+

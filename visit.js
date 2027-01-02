@@ -1,7 +1,7 @@
 import {
   REST_SECONDS, GAP_SECONDS, EQUIPMENT, POSITION, LESSON,
   failed, secondsLeft, clock, checkNumbersCode, makeReading,
-  simulateArmError, updatePointStats,
+  simulateArmError, updatePointStats, calculateCumulativeErrors,
 } from "./flow.js";
 import { COPY, detectLang, saveLang, localeFor } from "./i18n.js";
 import { GUIDE } from "./guide.js";
@@ -387,6 +387,7 @@ function communityHub() {
   const tools = el("div", {},
     el("h3", { textContent: h.toolsTitle, style: "margin-top:16px" }),
     el("div", { className: "tool-links" },
+      button(h.wallPoster, () => wallPoster()),
       button(t().home.blankSheets, blankSheets, "sec"),
       el("a", { href: "camera.html", className: "btn sec", textContent: t().home.cameraBench }),
       stats.visits > 0 ? button(h.resetStats, () => { memory.set(STATS, null); start(); }, "plain") : null));
@@ -404,9 +405,79 @@ function evidencePanel() {
         para(item.body)))));
 }
 
-// 100% Offline Educational Health Guide (errors, SYS/DIA, AHA reference ranges, myths, playbook)
+// 100% Offline Educational Health Guide (errors + stacked calculator, SYS/DIA, AHA ranges, myths, playbook)
 function offlineGuidePanel() {
   const g = GUIDE[lang];
+
+  // Interactive cumulative error calculator (pure educational math from flow.js)
+  const presets = [[118, 76], [122, 78], [128, 82]];
+  let baseIdx = 1;
+  let picked = ["arm_side", "talking"];
+
+  const chipWrap = el("div", { className: "calc-chips" });
+  const presetWrap = el("div", { className: "calc-presets" });
+  const deltaOut = el("span", { className: "calc-delta" });
+  const readingOut = el("b", { className: "calc-reading" });
+  const warnOut = para("", "calc-warn");
+  const clearBtn = button(g.calcClear, () => { picked = []; renderCalc(); }, "plain calc-clear");
+
+  function toggleFactor(id) {
+    if (picked.includes(id)) {
+      picked = picked.filter((x) => x !== id);
+    } else {
+      // Arm hanging and arm on lap cannot occur simultaneously.
+      if (id === "arm_side") picked = picked.filter((x) => x !== "arm_lap");
+      if (id === "arm_lap") picked = picked.filter((x) => x !== "arm_side");
+      picked = [...picked, id];
+    }
+    renderCalc();
+  }
+
+  function renderCalc() {
+    const [bSys, bDia] = presets[baseIdx];
+    const res = calculateCumulativeErrors(bSys, bDia, picked);
+
+    presetWrap.replaceChildren(
+      el("span", { className: "calc-base-label", textContent: g.calcBaseLabel }),
+      ...presets.map(([s, d], i) => button(`${s}/${d}`, () => { baseIdx = i; renderCalc(); }, "calc-preset", i === baseIdx)));
+
+    chipWrap.replaceChildren(...g.errors.map((item) => {
+      const on = res.ids.includes(item.id);
+      const b = el("button", { type: "button", className: "calc-chip", onclick: () => toggleFactor(item.id) },
+        el("span", { textContent: item.factor }),
+        el("small", { textContent: item.impact }));
+      b.setAttribute("aria-pressed", String(on));
+      return b;
+    }));
+
+    if (res.count === 0) {
+      deltaOut.textContent = g.calcNone;
+      deltaOut.dataset.level = "ok";
+      readingOut.textContent = `${bSys}/${bDia} mmHg`;
+      warnOut.textContent = g.calcSafe;
+    } else {
+      deltaOut.textContent = g.calcShift(res.minDelta, res.maxDelta);
+      deltaOut.dataset.level = res.crosses140 ? "high" : "warn";
+      const lo = Math.round(res.projMinSys), hi = Math.round(res.projMaxSys);
+      readingOut.textContent = lo === hi ? `${lo}/${bDia}+ mmHg` : `${lo}–${hi}/${bDia}+ mmHg`;
+      const warn = res.crosses140 ? g.calcWarn140 : res.crosses130 ? g.calcWarn130 : "";
+      warnOut.textContent = warn ? `${warn} ${g.calcSafe}` : g.calcSafe;
+    }
+    clearBtn.hidden = res.count === 0;
+  }
+  renderCalc();
+
+  const calcBox = el("div", { className: "forest calc-box" },
+    el("div", { className: "calc-head" },
+      el("div", {}, el("h4", { textContent: g.calcTitle }), para(g.calcSub, "small")),
+      presetWrap),
+    chipWrap,
+    el("div", { className: "calc-result" },
+      el("div", { className: "calc-result-main" },
+        el("small", { textContent: g.calcShownLabel }),
+        readingOut,
+        deltaOut),
+      el("div", { className: "calc-result-foot" }, warnOut, clearBtn)));
 
   const errorCards = el("div", { className: "guide-errors" },
     g.errors.map((item) => el("details", { className: "guide-err-card" },
@@ -443,6 +514,7 @@ function offlineGuidePanel() {
     el("section", { className: "guide-section" },
       el("h3", { className: "guide-h", textContent: g.secErrors }),
       para(g.secErrorsSub, "small"),
+      calcBox,
       errorCards),
 
     el("section", { className: "guide-section" },
@@ -909,6 +981,10 @@ function gap(startedAt = Date.now()) {
 function buildPlainSummary() {
   const d = new Date(visit.readings[0].at), two = (v) => String(v).padStart(2, "0");
   const dateIso = `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; // local day, not UTC
+  const allClean = visit.readings.length === 2 && visit.readings.every((r) => !r.repeat);
+  const avgLine = allClean
+    ? `Avg: ${Math.round((visit.readings[0].top + visit.readings[1].top) / 2)}/${Math.round((visit.readings[0].bottom + visit.readings[1].bottom) / 2)} mmHg`
+    : null;
   return [
     `PUNTO DE PRESION (${visit.demo ? "DEMO" : "CLINIC SHEET"})`,
     `Date: ${dateIso}`,
@@ -916,9 +992,10 @@ function buildPlainSummary() {
       const time = new Date(r.at).toTimeString().slice(0, 5);
       return `R${i + 1} ${time}: ${r.top}/${r.bottom} mmHg [${r.repeat ? "REPEAT:" + r.wrong.join("+") : "OK"}]`;
     }),
+    avgLine,
     `Protocol: Eq=OK Rest=${visit.demo ? "demo" : "5m"} Cam=${visit.usedCamera ? "yes" : "no"}`,
     "Not a diagnosis.",
-  ].join("\n");
+  ].filter(Boolean).join("\n");
 }
 
 function showQr(text) {
@@ -976,6 +1053,24 @@ function sheet() {
         para(s.disclaimer, "small")),
       qrWrap));
 
+  const shareBtn = button(s.shareBtn, async () => {
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: s.sheetTitle, text: summaryText });
+        shareBtn.textContent = s.shared;
+        setTimeout(() => { shareBtn.textContent = s.shareBtn; }, 2200);
+        return;
+      } catch (err) {
+        if (err?.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(summaryText);
+      shareBtn.textContent = s.shareFallback;
+      setTimeout(() => { shareBtn.textContent = s.shareBtn; }, 2600);
+    } catch { shareBtn.textContent = s.copyFailed; }
+  }, "sage");
+
   const copyBtn = button(s.copyBtn, async () => {
     try {
       await navigator.clipboard.writeText(summaryText);
@@ -1004,9 +1099,10 @@ function sheet() {
   para(s.lead),
   paper,
   el("div", { className: "row-actions" },
+    shareBtn,
+    copyBtn,
     button(s.correct1, () => correct(0), "sec"),
-    button(s.correct2, () => correct(1), "sec"),
-    copyBtn),
+    button(s.correct2, () => correct(1), "sec")),
   dock(button(s.finish, finish, "sec"), button(s.print, () => print())));
 }
 
@@ -1028,6 +1124,61 @@ function blankSheets() {
     back: start,
     rerender: blankSheets,
   }, para(b.lead), one(), one(), dock(button(b.printBtn, () => print())));
+}
+
+function wallPoster(placeName = "") {
+  const p = t().poster;
+  const liveUrl = location.protocol === "https:"
+    ? new URL("./", location.href).href
+    : "https://marie-lucy.github.io/Punto-de-presion/";
+
+  const placeEl = el("p", { className: "poster-place", textContent: placeName.trim() || p.defaultPlace });
+  const placeInput = el("input", {
+    type: "text",
+    value: placeName,
+    maxLength: 70,
+    placeholder: p.placePlaceholder,
+    oninput() {
+      placeName = placeInput.value;
+      placeEl.textContent = placeName.trim() || p.defaultPlace;
+    },
+  });
+
+  const qrSvgWrap = svgNode(qrSvg(liveUrl, { label: p.qrTitle }), "poster-qr-svg");
+
+  const poster = el("section", { className: "sheet poster-sheet" },
+    el("header", { className: "poster-head" },
+      el("div", { className: "poster-kicker" },
+        el("span", { className: "poster-brand", textContent: t().brand }),
+        placeEl),
+      el("h2", { textContent: p.heading }),
+      para(p.subheading, "poster-sub")),
+    el("div", { className: "poster-grid" },
+      p.rules.map((r) => el("div", { className: "poster-rule" },
+        thumb(r.img),
+        el("div", {},
+          el("span", { className: "poster-num", textContent: r.num }),
+          el("h3", { textContent: r.title }),
+          para(r.desc, "small"))))),
+    el("div", { className: "poster-911" },
+      el("strong", { textContent: p.emergencyTitle }),
+      para(p.emergencyBody, "small")),
+    el("div", { className: "poster-qr" },
+      qrSvgWrap,
+      el("div", {},
+        el("h3", { textContent: p.qrTitle }),
+        para(p.qrDesc, "small"),
+        el("p", { className: "poster-url", textContent: liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "") }))),
+    para(p.footer, "small poster-foot"));
+
+  const controls = el("div", { className: "poster-controls" },
+    el("label", {}, p.placeLabel, placeInput));
+
+  screen({
+    title: p.title,
+    back: () => { activeHomeTab = "hub"; start(); },
+    rerender: () => wallPoster(placeName),
+  }, para(p.lead), controls, poster, dock(button(p.printBtn, () => print())));
 }
 
 addEventListener("beforeunload", (e) => { if (visit?.readings?.length) e.preventDefault(); });
