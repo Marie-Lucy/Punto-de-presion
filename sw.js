@@ -1,6 +1,6 @@
 // Saves the whole app on the device so it works without internet.
 // The two version lines are written by build-sw.mjs. Run it after changing any file listed here.
-const APP_VERSION = "fb422ee4a164";
+const APP_VERSION = "56f84f0ac9e2";
 const MODEL_VERSION = "07e66adcdfcb";
 
 const APP_FILES = [

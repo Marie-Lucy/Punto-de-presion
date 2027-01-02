@@ -100,7 +100,7 @@ button.nav-link { min-height: 44px; padding: 4px 0; font-weight: 500; font-size:
 .header-tools { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 button.chip-btn, a.chip-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 6px 12px; font: 500 0.94rem/1 var(--sans); color: var(--ink); text-decoration: none; background: none; border: 1px solid transparent; border-radius: 99px; box-shadow: none; }
 button.chip-btn:hover:not(:disabled), a.chip-btn:hover { background: var(--white); }
-button.chip-btn.active { background: var(--ink); color: var(--cream); }
+button.chip-btn.active, button.chip-btn.active:hover:not(:disabled) { background: var(--ink); color: var(--cream); }
 button.chip-btn.demo-chip { border-color: var(--ink); }
 .icon-chip .hide-xs { display: none; }
 .chip-ico { display: inline-flex; }
